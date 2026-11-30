@@ -70,7 +70,7 @@ export function WhatsAppInboxPage() {
           }
         />
         {inboxError ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-white py-16 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-wa-bubble py-16 text-center">
             <AlertTriangle className="size-8 text-rose-300" />
             <p className="text-sm font-medium text-slate-600">Couldn't load WhatsApp conversations</p>
             <Button variant="secondary" size="sm" onClick={() => refetch()} loading={isFetching}>
@@ -81,7 +81,7 @@ export function WhatsAppInboxPage() {
         ) : !isConnected ? (
           <WhatsAppDemoPreview canEdit={canEdit} />
         ) : (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-slate-100 bg-white py-16 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-slate-100 bg-wa-bubble py-16 text-center">
             <MessageCircle className="size-8 text-slate-300" />
             <p className="text-sm font-medium text-slate-600">No WhatsApp conversations yet</p>
             <p className="max-w-sm text-xs text-slate-400">
@@ -104,7 +104,7 @@ export function WhatsAppInboxPage() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-11.25rem)] min-h-[30rem] overflow-hidden rounded-xl border border-wa-line bg-white font-wa shadow-sm lg:h-[calc(100dvh-7.25rem)]">
+    <div className="flex h-[calc(100dvh-11.25rem)] min-h-[30rem] overflow-hidden rounded-xl border border-wa-line bg-wa-bubble font-wa shadow-sm lg:h-[calc(100dvh-7.25rem)]">
       {/* Chat list — on phones it gives way to the open chat. */}
       <aside
         className={cn(

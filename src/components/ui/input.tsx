@@ -45,7 +45,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={cn(
-          'h-10 w-full rounded-xl border-0 bg-white px-3.5 text-sm text-slate-900 ring-1 ring-inset ring-slate-200 transition-shadow placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500',
+          'h-10 w-full rounded-xl border-0 bg-surface px-3.5 text-sm text-slate-900 ring-1 ring-inset ring-slate-200 transition-shadow placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500',
           leftIcon && 'pl-10',
           rightIcon && 'pr-10',
           error && 'ring-rose-400 focus:ring-rose-500',

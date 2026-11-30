@@ -8,6 +8,7 @@ import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, TrendingUp, Users } fro
 import { useLogin } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/input'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 import {
   APP_FULL_NAME,
   APP_LEGAL_NAME,
@@ -15,7 +16,7 @@ import {
   APP_NAME,
   APP_TAGLINE,
 } from '@/lib/constants'
-import hmRealtyLogo from '@/assets/hm-realty-logo.jpg'
+import { BrandLogo, BrandMark } from '@/components/ui/brand-logo'
 
 const schema = z.object({
   email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
@@ -23,6 +24,12 @@ const schema = z.object({
 })
 
 type FormValues = z.infer<typeof schema>
+
+const HIGHLIGHTS = [
+  { icon: Users, text: 'Role-based workspaces for Admins, Managers and Sales teams' },
+  { icon: Sparkles, text: 'Inbound leads routed to the right person automatically' },
+  { icon: TrendingUp, text: 'Live pipeline, workload and conversion analytics' },
+]
 
 export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -35,96 +42,77 @@ export function LoginPage() {
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
   return (
-    <div className="relative flex min-h-dvh overflow-hidden bg-brand-950">
-      {/* Animated brand panel */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-black p-12 text-white lg:flex">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-20 top-10 size-72 animate-blob rounded-full bg-brand-400/20 blur-3xl" />
-          <div className="absolute right-0 top-1/3 size-80 animate-blob rounded-full bg-brand-300/10 blur-3xl [animation-delay:2s]" />
-          <div className="absolute bottom-0 left-1/4 size-72 animate-blob rounded-full bg-white/5 blur-3xl [animation-delay:4s]" />
-        </div>
+    <div className="relative flex min-h-dvh bg-slate-50">
+      <ThemeToggle className="absolute right-4 top-4 z-10" />
 
+      {/* Brand panel */}
+      <div className="relative hidden w-1/2 flex-col justify-between border-r border-brand-100 bg-gradient-to-br from-brand-50 via-brand-50 to-surface p-12 lg:flex xl:p-16">
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative z-10 flex items-center gap-3"
+          transition={{ duration: 0.4 }}
+          className="flex items-center gap-4"
         >
-          <div className="flex size-14 items-center justify-center overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/20 backdrop-blur">
-            <img src={hmRealtyLogo} alt={APP_NAME} className="size-full object-cover" />
+          <div className="rounded-2xl bg-white px-4 py-2.5 ring-1 ring-brand-100">
+            <BrandLogo className="h-11" />
           </div>
-          <div>
-            <p className="text-lg font-bold leading-tight tracking-wide">{APP_NAME.toUpperCase()}</p>
-            <p className="text-xs text-brand-200">{APP_TAGLINE}</p>
-          </div>
+          <p className="font-display text-lg font-bold tracking-tight text-slate-900">
+            {APP_NAME} <span className="text-brand-600">CRM</span>
+          </p>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="relative z-10 max-w-md"
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="max-w-lg"
         >
-          <h1 className="text-4xl font-bold leading-tight tracking-tight">
-            One platform for every
-            <br />
-            client relationship.
+          <h1 className="text-gradient-brand text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">
+            {APP_TAGLINE}
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-brand-100">{APP_MARKETING_BLURB}</p>
+          <p className="mt-5 text-base leading-relaxed text-slate-600">{APP_MARKETING_BLURB}</p>
 
-          <div className="mt-10 flex flex-col gap-4">
-            {[
-              { icon: Sparkles, text: 'Auto-allocates inbound leads to the least-loaded agent' },
-              { icon: Users, text: 'Role-aware workspaces for Admins, Managers and Sales staff' },
-              { icon: TrendingUp, text: 'Live workload and conversion reporting' },
-            ].map((item, i) => (
-              <motion.div
-                key={item.text}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, delay: 0.3 + i * 0.1 }}
-                className="flex items-center gap-3 text-sm text-brand-50"
-              >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/10">
+          <ul className="mt-10 flex flex-col gap-3">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item.text} className="flex items-center gap-3 text-sm text-slate-700">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-brand-600 ring-1 ring-brand-200">
                   <item.icon className="size-4" />
                 </span>
                 {item.text}
-              </motion.div>
+              </li>
             ))}
-          </div>
+          </ul>
         </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-          className="relative z-10 text-xs text-brand-300"
-        >
-          © {new Date().getFullYear()} {APP_NAME} — {APP_LEGAL_NAME}. All rights reserved.
-        </motion.p>
+        <p className="text-xs text-slate-500">
+          © {new Date().getFullYear()} {APP_LEGAL_NAME}
+        </p>
       </div>
 
       {/* Form panel */}
-      <div className="flex w-full flex-1 items-center justify-center bg-slate-50 px-6 py-10 sm:px-10">
+      <div className="flex w-full flex-1 items-center justify-center px-6 py-10 sm:px-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="w-full max-w-sm"
         >
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex size-10 items-center justify-center overflow-hidden rounded-xl bg-brand-950">
-              <img src={hmRealtyLogo} alt={APP_NAME} className="size-full object-cover" />
+          <div className="mb-8 lg:hidden">
+            <div className="flex items-center gap-3">
+              <BrandMark className="size-11" />
+              <p className="font-display text-lg font-bold text-slate-900">
+                {APP_NAME} <span className="text-brand-600">CRM</span>
+              </p>
             </div>
-            <p className="text-lg font-bold text-slate-900">{APP_NAME}</p>
+            <p className="mt-3 text-sm text-slate-500">{APP_TAGLINE}</p>
           </div>
 
           <div className="flex items-center gap-2 text-brand-600">
             <ShieldCheck className="size-5" />
-            <span className="text-xs font-semibold uppercase tracking-wide">Secure sign in</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.14em]">Secure sign in</span>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-slate-900">Welcome back</h2>
-          <p className="mt-1 text-sm text-slate-500">Sign in to access your workspace.</p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Welcome back</h2>
+          <p className="mt-1 text-sm text-slate-500">Sign in to continue to the TDM CRM.</p>
 
           <form className="mt-8 flex flex-col gap-4" onSubmit={handleSubmit((v) => login.mutate(v))}>
             <Field label="Email address" error={errors.email?.message} required>
@@ -167,9 +155,7 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-8 text-center text-xs text-slate-400">
-            {APP_FULL_NAME} · A {APP_LEGAL_NAME} product
-          </p>
+          <p className="mt-8 text-center text-xs text-slate-400">{APP_FULL_NAME}</p>
         </motion.div>
       </div>
     </div>

@@ -43,7 +43,7 @@ export function WebhookSnippet({
           <Link2 className="size-3.5" />
           Webhook URL
         </div>
-        <div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-xl bg-code px-3 py-2.5">
           <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-emerald-300">
             {webhookUrl}
           </code>
@@ -60,7 +60,7 @@ export function WebhookSnippet({
           Webhook secret
         </div>
         {secret ? (
-          <div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5">
+          <div className="flex items-center gap-2 rounded-xl bg-code px-3 py-2.5">
             <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-amber-300">
               {secret}
             </code>
@@ -85,9 +85,9 @@ export function WebhookSnippet({
         <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
           Sample payload (JSON)
         </p>
-        <div className="relative rounded-xl bg-slate-900 px-3 py-2.5">
+        <div className="relative rounded-xl bg-code px-3 py-2.5">
           <CopyButton value={payloadJson} className="absolute right-2 top-2 bg-white/10 text-white hover:bg-white/20" />
-          <pre className="scrollbar-thin max-h-48 overflow-auto pr-16 font-mono text-[11px] leading-relaxed text-slate-200">
+          <pre className="scrollbar-thin max-h-48 overflow-auto pr-16 font-mono text-[11px] leading-relaxed text-code-ink">
 {payloadJson}
           </pre>
         </div>
@@ -120,9 +120,9 @@ export function WebhookSnippet({
 
       <div>
         <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">Try it with curl</p>
-        <div className="relative rounded-xl bg-slate-900 px-3 py-2.5">
+        <div className="relative rounded-xl bg-code px-3 py-2.5">
           <CopyButton value={curl} className="absolute right-2 top-2 bg-white/10 text-white hover:bg-white/20" />
-          <pre className="scrollbar-thin max-h-40 overflow-auto pr-16 font-mono text-[11px] leading-relaxed text-slate-200">
+          <pre className="scrollbar-thin max-h-40 overflow-auto pr-16 font-mono text-[11px] leading-relaxed text-code-ink">
 {curl}
           </pre>
         </div>

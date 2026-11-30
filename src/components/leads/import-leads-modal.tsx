@@ -472,7 +472,7 @@ function AllocationChoice({
       onClick={onSelect}
       className={cn(
         'flex items-start gap-3 rounded-xl p-3 text-left ring-1 ring-inset transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
-        selected ? 'bg-brand-50 ring-brand-500' : 'bg-white ring-slate-200 hover:bg-slate-50',
+        selected ? 'bg-brand-50 ring-brand-500' : 'bg-surface ring-slate-200 hover:bg-slate-50',
         disabled && 'cursor-not-allowed opacity-60',
       )}
     >

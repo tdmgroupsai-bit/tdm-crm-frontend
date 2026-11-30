@@ -21,7 +21,7 @@ export function ProgressBar({
   className?: string
 }) {
   const percent = value === null ? null : Math.max(0, Math.min(100, Math.round(value)))
-  const fill = { brand: 'bg-brand-600', success: 'bg-emerald-500', danger: 'bg-rose-500' }[tone]
+  const fill = { brand: 'bg-gradient-to-r from-brand-400 to-brand-600', success: 'bg-emerald-500', danger: 'bg-rose-500' }[tone]
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>

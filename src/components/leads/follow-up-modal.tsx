@@ -313,7 +313,7 @@ function RangeField({
             'rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset transition-colors',
             value.isRange
               ? 'bg-brand-600 text-white ring-brand-600'
-              : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50',
+              : 'bg-surface text-slate-600 ring-slate-200 hover:bg-slate-50',
           )}
         >
           Range

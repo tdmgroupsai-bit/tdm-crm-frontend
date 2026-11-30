@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { APP_NAME } from '@/lib/constants'
-import hmRealtyLogo from '@/assets/hm-realty-logo.jpg'
+import { BrandMark } from '@/components/ui/brand-logo'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 
 export function AuthPageShell({
   title,
@@ -13,7 +14,8 @@ export function AuthPageShell({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-50 px-6 py-10">
+    <div className="relative flex min-h-dvh items-center justify-center app-canvas px-6 py-10">
+      <ThemeToggle className="absolute right-4 top-4" />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -21,13 +23,13 @@ export function AuthPageShell({
         className="w-full max-w-sm"
       >
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center overflow-hidden rounded-xl bg-brand-950">
-            <img src={hmRealtyLogo} alt={APP_NAME} className="size-full object-cover" />
-          </div>
-          <p className="text-lg font-bold text-slate-900">{APP_NAME}</p>
+          <BrandMark className="size-11" />
+          <p className="font-display text-lg font-bold text-slate-900">
+            {APP_NAME} <span className="text-brand-600">CRM</span>
+          </p>
         </div>
 
-        <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">{title}</h2>
         <p className="mt-1 text-sm text-slate-500">{description}</p>
 
         <div className="mt-8">{children}</div>

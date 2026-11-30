@@ -51,7 +51,7 @@ export function FileDropZone({
   if (file) {
     return (
       <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-slate-500 ring-1 ring-slate-200">
           {icon ?? <FileUp className="size-4" />}
         </span>
         <div className="min-w-0 flex-1">

@@ -17,7 +17,7 @@ export function Tabs({
           onClick={() => onChange(tab.value)}
           className={cn(
             'flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
-            active === tab.value ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700',
+            active === tab.value ? 'bg-surface text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700',
           )}
         >
           {tab.label}

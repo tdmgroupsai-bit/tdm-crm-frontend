@@ -2,6 +2,7 @@ import { Building2, CheckCircle2, PauseCircle, Archive } from 'lucide-react'
 import { useOrganizations } from '@/hooks/queries/use-organizations'
 import { StatCard } from '@/components/dashboard/stat-card'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
+import { StatusDonut } from '@/components/dashboard/status-donut'
 import { DataTable, type Column } from '@/components/ui/data-table'
 import { OrgStatusBadge } from '@/components/leads/lead-status-badge'
 import { ButtonLink } from '@/components/ui/button-link'
@@ -44,27 +45,40 @@ export function SuperAdminDashboard() {
         <StatCard label="Archived" value={archived} icon={Archive} tone="rose" delay={0.15} link={{ to: '/organizations' }} />
       </div>
 
-      <Card>
-        <CardHeader
-          title="Recent organizations"
-          subtitle="Tenants onboarded onto the platform"
-          action={
-            <ButtonLink to="/organizations" variant="secondary" size="sm">
-              Manage all
-            </ButtonLink>
-          }
-        />
-        <CardBody className="p-0 pt-4">
-          <DataTable
-            columns={columns}
-            data={list.slice(0, 6)}
-            rowKey={(o) => o.id}
-            emptyIcon={Building2}
-            emptyTitle="No organizations yet"
-            emptyDescription="Create your first tenant organization to get started."
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+        <Card className="xl:col-span-2">
+          <CardHeader title="Tenant health" subtitle="Organizations by status" />
+          <CardBody>
+            <StatusDonut
+              data={{ ACTIVE: active, SUSPENDED: suspended, ARCHIVED: archived }}
+              colors={{ ACTIVE: '#1dbcb5', SUSPENDED: '#f5b544', ARCHIVED: '#f2617a' }}
+              centerLabel="tenants"
+            />
+          </CardBody>
+        </Card>
+
+        <Card className="xl:col-span-3">
+          <CardHeader
+            title="Recent organizations"
+            subtitle="Tenants onboarded onto the platform"
+            action={
+              <ButtonLink to="/organizations" variant="secondary" size="sm">
+                Manage all
+              </ButtonLink>
+            }
           />
-        </CardBody>
-      </Card>
+          <CardBody className="p-0 pt-4">
+            <DataTable
+              columns={columns}
+              data={list.slice(0, 6)}
+              rowKey={(o) => o.id}
+              emptyIcon={Building2}
+              emptyTitle="No organizations yet"
+              emptyDescription="Create your first tenant organization to get started."
+            />
+          </CardBody>
+        </Card>
+      </div>
     </div>
   )
 }

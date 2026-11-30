@@ -33,7 +33,7 @@ export function VerifyEmailPage() {
 
   return (
     <AuthPageShell title="Verify your account" description="Confirm your account to finish setting up access.">
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-sm">
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-100 bg-surface p-8 text-center shadow-sm">
         {!verifyEmail.isPending && !verifyEmail.isSuccess && !error && (
           <>
             <p className="text-sm text-slate-500">Click below to confirm this is you and verify your account.</p>

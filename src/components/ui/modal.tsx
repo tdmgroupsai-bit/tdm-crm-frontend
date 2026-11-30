@@ -69,7 +69,7 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#001d1e]/50 backdrop-blur-sm"
             onClick={onClose}
           />
           <motion.div
@@ -78,13 +78,13 @@ export function Modal({
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl',
+              'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl',
               sizes[size],
             )}
           >
-            <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4">
+            <div className="relative flex items-start justify-between border-b border-slate-100 px-5 py-4 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-gradient-to-r before:from-tdm-400 before:to-tdm-600">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+                <h2 className="text-base font-bold tracking-tight text-slate-900">{title}</h2>
                 {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
               </div>
               <button

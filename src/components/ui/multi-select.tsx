@@ -44,7 +44,7 @@ export function MultiSelect({
       <button
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
-        className="flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-xl border-0 bg-white px-3 py-2 text-left text-sm ring-1 ring-inset ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+        className="flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-xl border-0 bg-surface px-3 py-2 text-left text-sm ring-1 ring-inset ring-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
       >
         {value.length === 0 && <span className="text-slate-400">{placeholder}</span>}
         {value.map((v) => (
@@ -67,7 +67,7 @@ export function MultiSelect({
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={close} />
-          <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-200">
+          <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl bg-surface shadow-lg ring-1 ring-slate-200">
             {searchable && (
               <div className="border-b border-slate-100 p-1.5">
                 <div className="relative">

@@ -1,7 +1,6 @@
 import { useAuthStore } from '@/store/auth-store'
 import { UserRole } from '@/types'
-import { PageHeader } from '@/components/ui/page-header'
-import { ROLE_LABELS } from '@/lib/constants'
+import { DashboardHero } from '@/components/dashboard/dashboard-hero'
 import { SuperAdminDashboard } from './super-admin-dashboard'
 import { AdminDashboard } from './admin-dashboard'
 import { ManagerDashboard } from './manager-dashboard'
@@ -13,10 +12,7 @@ export function DashboardPage() {
 
   return (
     <div>
-      <PageHeader
-        title={`Welcome back, ${user.firstName}`}
-        description={`${ROLE_LABELS[user.role]} workspace — live data, refreshed automatically.`}
-      />
+      <DashboardHero user={user} />
       {user.role === UserRole.SUPER_ADMIN && <SuperAdminDashboard />}
       {user.role === UserRole.ADMIN && <AdminDashboard />}
       {user.role === UserRole.MANAGER && <ManagerDashboard />}

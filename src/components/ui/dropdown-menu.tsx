@@ -37,7 +37,7 @@ export function DropdownMenu({ actions }: { actions: MenuAction[] }) {
       {open && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute right-0 z-30 mt-1 w-44 overflow-hidden rounded-xl bg-white py-1 shadow-lg ring-1 ring-slate-200"
+          className="absolute right-0 z-30 mt-1 w-44 overflow-hidden rounded-xl bg-surface py-1 shadow-lg ring-1 ring-slate-200"
         >
           {actions.map((action) => (
             <button

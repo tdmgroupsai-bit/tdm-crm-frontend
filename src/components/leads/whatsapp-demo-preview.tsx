@@ -77,7 +77,7 @@ export function WhatsAppDemoPreview({ canEdit }: { canEdit: boolean }) {
                 <div
                   className={cn(
                     'max-w-[75%] rounded-lg px-2.5 py-1.5 text-sm text-wa-ink shadow-sm',
-                    m.dir === 'out' ? 'rounded-tr-none bg-wa-out' : 'rounded-tl-none bg-white',
+                    m.dir === 'out' ? 'rounded-tr-none bg-wa-out' : 'rounded-tl-none bg-wa-bubble',
                   )}
                 >
                   <p>{m.text}</p>
@@ -86,7 +86,7 @@ export function WhatsAppDemoPreview({ canEdit }: { canEdit: boolean }) {
               </div>
             ))}
           </div>
-          <div className="mt-auto border-t border-slate-200 bg-white p-3">
+          <div className="mt-auto border-t border-slate-200 bg-wa-bubble p-3">
             <div className="h-10 rounded-xl bg-slate-100" />
           </div>
         </div>

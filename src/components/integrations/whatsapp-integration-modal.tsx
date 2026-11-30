@@ -365,7 +365,7 @@ export function WhatsAppIntegrationModal({
                   <Link2 className="size-3.5" />
                   Webhook callback URL
                 </div>
-                <div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5">
+                <div className="flex items-center gap-2 rounded-xl bg-code px-3 py-2.5">
                   <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-emerald-300">{shown.webhookUrl}</code>
                   <CopyButton value={shown.webhookUrl} className="bg-white/10 text-white hover:bg-white/20" />
                 </div>
@@ -377,7 +377,7 @@ export function WhatsAppIntegrationModal({
                   Verify token
                 </div>
                 {shown.verifyToken || revealedToken ? (
-                  <div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5">
+                  <div className="flex items-center gap-2 rounded-xl bg-code px-3 py-2.5">
                     <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-amber-300">
                       {shown.verifyToken || revealedToken}
                     </code>

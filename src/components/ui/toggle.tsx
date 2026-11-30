@@ -26,7 +26,7 @@ export function Toggle({
       >
         <span
           className={cn(
-            'absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform',
+            'absolute top-0.5 left-0.5 size-5 rounded-full bg-[#fff] shadow-sm transition-transform',
             checked && 'translate-x-5',
           )}
         />

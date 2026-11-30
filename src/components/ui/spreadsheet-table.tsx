@@ -144,7 +144,7 @@ export function SpreadsheetTable<T>({
         </thead>
         <tbody>
           {sorted.map((row, i) => {
-            const rowBg = i % 2 === 1 ? 'bg-slate-50/60' : 'bg-white'
+            const rowBg = i % 2 === 1 ? 'bg-slate-50/60' : 'bg-surface'
             return (
               <tr
                 key={rowKey(row)}

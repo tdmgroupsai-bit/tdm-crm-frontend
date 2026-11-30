@@ -26,10 +26,10 @@ jobs:
           VITE_QUERY_STALE_TIME_MS=${{ vars.VITE_QUERY_STALE_TIME_MS || '10000' }}
           VITE_QUERY_RETRY_COUNT=${{ vars.VITE_QUERY_RETRY_COUNT || '1' }}
           VITE_MUTATION_RETRY_COUNT=${{ vars.VITE_MUTATION_RETRY_COUNT || '0' }}
-          VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'HM Realty' }}
-          VITE_APP_FULL_NAME=${{ vars.VITE_APP_FULL_NAME || 'HM Realty CRM' }}
-          VITE_APP_LEGAL_NAME=${{ vars.VITE_APP_LEGAL_NAME || 'The Harshit Mehta Firm' }}
-          VITE_APP_TAGLINE=${{ vars.VITE_APP_TAGLINE || 'Your Dreams, Our Responsibility' }}
+          VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'TDM Groups' }}
+          VITE_APP_FULL_NAME=${{ vars.VITE_APP_FULL_NAME || 'TDM Groups CRM' }}
+          VITE_APP_LEGAL_NAME=${{ vars.VITE_APP_LEGAL_NAME || 'TDM Groups' }}
+          VITE_APP_TAGLINE=${{ vars.VITE_APP_TAGLINE || 'Manage your entire operations team with the TDM CRM' }}
           VITE_APP_DESCRIPTION=${{ vars.VITE_APP_DESCRIPTION }}
           VITE_APP_MARKETING_BLURB=${{ vars.VITE_APP_MARKETING_BLURB }}
           EOF

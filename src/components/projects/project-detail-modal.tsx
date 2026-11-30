@@ -149,7 +149,7 @@ function BrochureCard({ project }: { project: Project }) {
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface text-slate-500 ring-1 ring-slate-200">
         <FileText className="size-5" />
       </span>
       {url ? (

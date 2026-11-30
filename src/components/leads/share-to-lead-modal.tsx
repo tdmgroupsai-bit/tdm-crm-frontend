@@ -325,8 +325,8 @@ function ContentChoice({
       title={disabled ? 'This project has no brochure' : undefined}
       className={cn(
         'flex items-center gap-2.5 rounded-xl p-2.5 text-left ring-1 ring-inset transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
-        selected ? 'bg-brand-50 ring-brand-500' : 'bg-white ring-slate-200 hover:bg-slate-50',
-        disabled && 'cursor-not-allowed opacity-50 hover:bg-white',
+        selected ? 'bg-brand-50 ring-brand-500' : 'bg-surface ring-slate-200 hover:bg-slate-50',
+        disabled && 'cursor-not-allowed opacity-50 hover:bg-surface',
       )}
     >
       <span

@@ -12,7 +12,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          'h-10 w-full appearance-none rounded-xl border-0 bg-white px-3.5 pr-9 text-sm text-slate-900 ring-1 ring-inset ring-slate-200 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500',
+          'h-10 w-full appearance-none rounded-xl border-0 bg-surface px-3.5 pr-9 text-sm text-slate-900 ring-1 ring-inset ring-slate-200 transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-500',
           error && 'ring-rose-400 focus:ring-rose-500',
           props.disabled && 'cursor-not-allowed bg-slate-50 text-slate-400',
           className,
@@ -34,7 +34,7 @@ export const Textarea = forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      'min-h-24 w-full resize-y rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm text-slate-900 ring-1 ring-inset ring-slate-200 transition-shadow placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500',
+      'min-h-24 w-full resize-y rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm text-slate-900 ring-1 ring-inset ring-slate-200 transition-shadow placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500',
       error && 'ring-rose-400 focus:ring-rose-500',
       className,
     )}

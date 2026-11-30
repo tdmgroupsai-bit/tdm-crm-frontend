@@ -208,7 +208,7 @@ export function LostLeadsPage() {
       />
 
       {(updateMode.isPending || shuffle.isPending) && (
-        <div className="fixed bottom-4 right-4 flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg">
+        <div className="fixed bottom-4 right-4 flex items-center gap-2 rounded-lg bg-code px-4 py-2.5 text-sm text-white shadow-lg">
           <Spinner className="size-4 text-white" />
           Working…
         </div>

@@ -322,7 +322,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       className={cn(
         'rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors',
-        active ? 'bg-brand-50 text-brand-700 ring-brand-600/30' : 'bg-white text-slate-500 ring-slate-200 hover:bg-slate-50',
+        active ? 'bg-brand-50 text-brand-700 ring-brand-600/30' : 'bg-surface text-slate-500 ring-slate-200 hover:bg-slate-50',
       )}
     >
       {children}

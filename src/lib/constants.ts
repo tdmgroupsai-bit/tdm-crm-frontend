@@ -17,16 +17,19 @@ export const MUTATION_RETRY_COUNT = envNumber(import.meta.env.VITE_MUTATION_RETR
 
 // --- Branding (whitelabel-able via env) -------------------------------------
 
-export const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'HM Realty'
-export const APP_FULL_NAME = import.meta.env.VITE_APP_FULL_NAME ?? 'HM Realty CRM'
-export const APP_LEGAL_NAME = import.meta.env.VITE_APP_LEGAL_NAME ?? 'The Harshit Mehta Firm'
-export const APP_TAGLINE = import.meta.env.VITE_APP_TAGLINE ?? 'Your Dreams, Our Responsibility'
+export const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'TDM Groups'
+export const APP_FULL_NAME = import.meta.env.VITE_APP_FULL_NAME ?? 'TDM Groups CRM'
+export const APP_LEGAL_NAME = import.meta.env.VITE_APP_LEGAL_NAME ?? 'TDM Groups'
+export const APP_TAGLINE =
+  import.meta.env.VITE_APP_TAGLINE ?? 'Manage your entire operations team with the TDM CRM'
+/** Short line under the logo in the sidebar, where the full tagline would not fit. */
+export const APP_SUBTITLE = 'Operations CRM'
 export const APP_DESCRIPTION =
   import.meta.env.VITE_APP_DESCRIPTION ??
-  'HM Realty CRM — leads, teams and organizations in one place.'
+  'TDM CRM — manage your entire operations team in one place.'
 export const APP_MARKETING_BLURB =
   import.meta.env.VITE_APP_MARKETING_BLURB ??
-  'The Exclusive CRM built for The Harshit Mehta Firm — engineered to streamline operations, strengthen client relationships and keep every deal moving, from first enquiry to closed sale.'
+  'Leads, tasks, attendance, targets and reports for every role, together in one simple workspace.'
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   SUPER_ADMIN: 'Super Admin',

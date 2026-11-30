@@ -55,7 +55,7 @@ function DeviceAlertsBar() {
         <button
           onClick={() => enable.mutate()}
           disabled={enable.isPending}
-          className="shrink-0 rounded-md bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="shrink-0 rounded-md bg-tdm-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-tdm-700 disabled:opacity-60"
         >
           {enable.isPending ? 'Turning on…' : 'Turn on'}
         </button>
@@ -126,7 +126,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-200">
+        <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-xl bg-surface shadow-lg ring-1 ring-slate-200">
           <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
             <p className="text-sm font-semibold text-slate-800">Notifications</p>
             {!!unreadCount && (

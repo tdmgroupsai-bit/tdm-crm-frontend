@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { initials } from '@/lib/utils'
 
 const palette = [
-  'bg-brand-100 text-brand-700',
+  'bg-gradient-to-br from-brand-100 to-brand-200 text-brand-800',
   'bg-amber-100 text-amber-700',
   'bg-violet-100 text-violet-700',
   'bg-sky-100 text-sky-700',

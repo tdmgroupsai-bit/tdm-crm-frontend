@@ -156,7 +156,7 @@ function WhatsAppCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm shadow-slate-200/50 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-surface p-4 shadow-sm shadow-slate-200/50 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-center gap-3">
         <WhatsAppMark size="lg" />
@@ -206,7 +206,7 @@ function SummaryTile({
 }) {
   const tones = { brand: 'bg-brand-50 text-brand-600', emerald: 'bg-emerald-50 text-emerald-600', sky: 'bg-sky-50 text-sky-600' }
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm shadow-slate-200/50">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-surface p-4 shadow-sm shadow-slate-200/50">
       <div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>
         <Icon className="size-5" />
       </div>
@@ -240,7 +240,7 @@ function PlatformCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay }}
-      className="group flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm shadow-slate-200/50 transition-shadow hover:shadow-md"
+      className="group flex flex-col gap-3 rounded-2xl border border-slate-100 bg-surface p-4 shadow-sm shadow-slate-200/50 transition-shadow hover:shadow-md"
     >
       <div className="flex items-start justify-between">
         <PlatformIcon platform={platform} />

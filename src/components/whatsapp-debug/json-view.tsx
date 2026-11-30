@@ -5,7 +5,7 @@ export function JsonView({ value, mask = false, className }: { value: unknown; m
   return (
     <pre
       className={cn(
-        'max-h-96 overflow-auto rounded-xl bg-slate-900 p-3 font-mono text-[11px] leading-relaxed text-emerald-200',
+        'max-h-96 overflow-auto rounded-xl bg-code p-3 font-mono text-[11px] leading-relaxed text-emerald-300',
         className,
       )}
     >

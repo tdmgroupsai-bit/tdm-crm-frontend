@@ -39,7 +39,7 @@ function CheckDetails({ check }: { check: WhatsAppHealthCheck }) {
   if (check.id === 'callback' && typeof check.details?.callbackUrl === 'string') {
     return (
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5">
+        <div className="flex items-center gap-2 rounded-xl bg-code px-3 py-2.5">
           <Link2 className="size-3.5 shrink-0 text-slate-400" />
           <code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-emerald-300">{check.details.callbackUrl}</code>
           <CopyButton value={check.details.callbackUrl} className="bg-white/10 text-white hover:bg-white/20" />

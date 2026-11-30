@@ -27,7 +27,7 @@ export function TargetsPage() {
             : 'Monthly targets and actual-vs-target progress.'
         }
         actions={
-          <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200">
+          <div className="flex items-center gap-1 rounded-xl bg-surface p-1 shadow-sm ring-1 ring-slate-200">
             <Button variant="ghost" size="icon" onClick={() => setPeriod((p) => shiftPeriod(p, -1))} title="Previous month">
               <ChevronLeft className="size-4" />
             </Button>

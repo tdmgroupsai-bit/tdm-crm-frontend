@@ -33,7 +33,7 @@ function budgetLabel(lead: Lead) {
 
 function Section({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="bg-white px-6 py-4 shadow-[0_1px_0.5px_rgba(11,20,26,0.08)]">
+    <section className="bg-wa-bubble px-6 py-4 shadow-[0_1px_0.5px_rgba(11,20,26,0.08)]">
       {title && <h4 className="mb-2 text-sm text-wa-muted">{title}</h4>}
       {children}
     </section>
@@ -113,7 +113,7 @@ export function WhatsAppContactInfo({
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pb-6">
-        <section className="flex flex-col items-center bg-white px-6 pb-5 pt-7 text-center shadow-[0_1px_0.5px_rgba(11,20,26,0.08)]">
+        <section className="flex flex-col items-center bg-wa-bubble px-6 pb-5 pt-7 text-center shadow-[0_1px_0.5px_rgba(11,20,26,0.08)]">
           <WhatsAppAvatar className="size-32" />
           <h2 className="mt-4 break-words text-2xl leading-8 text-wa-ink">{whatsappDisplayName(summary)}</h2>
           <p className="mt-0.5 text-base text-wa-muted">{summary.phone}</p>

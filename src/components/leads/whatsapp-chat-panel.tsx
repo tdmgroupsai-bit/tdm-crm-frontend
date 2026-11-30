@@ -97,7 +97,7 @@ function MessageMedia({ message, isOutbound }: { message: WhatsAppMessage; isOut
     <a
       ref={linkRef}
       download={message.mediaFileName ?? undefined}
-      className={cn('mb-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs', isOutbound ? 'bg-[#d1f4cc]' : 'bg-wa-hover')}
+      className={cn('mb-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs', isOutbound ? 'bg-wa-out-soft' : 'bg-wa-hover')}
     >
       <FileText className="size-5 shrink-0 text-wa-icon" />
       <span className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ function MessageBubble({ message, startsRun }: { message: WhatsAppMessage; start
         className={cn(
           'relative max-w-[85%] rounded-lg px-2.5 pb-2 pt-1.5 text-[14.2px] leading-[19px] text-wa-ink sm:max-w-[65%]',
           BUBBLE_SHADOW,
-          isOutbound ? 'bg-wa-out' : 'bg-white',
+          isOutbound ? 'bg-wa-out' : 'bg-wa-bubble',
           startsRun && (isOutbound ? 'rounded-tr-none' : 'rounded-tl-none'),
         )}
       >
@@ -181,7 +181,7 @@ function CenterNote({ children, tone = 'plain' }: { children: ReactNode; tone?: 
         className={cn(
           'max-w-md rounded-lg px-3 py-1.5 text-center text-[12.5px] leading-[17px] text-wa-icon',
           BUBBLE_SHADOW,
-          tone === 'notice' ? 'bg-[#ffeecd]' : 'bg-white',
+          tone === 'notice' ? 'bg-wa-notice' : 'bg-wa-bubble',
         )}
       >
         {children}
@@ -231,7 +231,7 @@ function TemplateSender({ leadId }: { leadId: string }) {
           Send template
         </Button>
       </div>
-      {selected?.body && <p className="rounded-lg bg-white px-3 py-2 text-xs text-wa-icon">{selected.body}</p>}
+      {selected?.body && <p className="rounded-lg bg-wa-bubble px-3 py-2 text-xs text-wa-icon">{selected.body}</p>}
     </div>
   )
 }
@@ -384,7 +384,7 @@ export function WhatsAppChatPanel({ leadId, className }: { leadId: string; class
       <div className="bg-wa-panel px-3 py-2.5">
         {!thread.withinServiceWindow ? (
           <div className="flex flex-col gap-2">
-            <div className="flex items-start gap-2 rounded-lg bg-[#ffeecd] px-3 py-2 text-xs text-wa-icon">
+            <div className="flex items-start gap-2 rounded-lg bg-wa-notice px-3 py-2 text-xs text-wa-icon">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
               <p>
                 <span className="font-semibold">24-hour window closed.</span> WhatsApp only allows approved template messages
@@ -396,7 +396,7 @@ export function WhatsAppChatPanel({ leadId, className }: { leadId: string; class
         ) : (
           <div className="flex flex-col gap-2">
             {attachment && (
-              <div className="flex items-center gap-2.5 rounded-lg bg-white px-3 py-2 text-xs text-wa-ink">
+              <div className="flex items-center gap-2.5 rounded-lg bg-wa-bubble px-3 py-2 text-xs text-wa-ink">
                 {attachment.type === 'application/pdf' ? (
                   <FileText className="size-5 shrink-0 text-wa-icon" />
                 ) : (
@@ -454,7 +454,7 @@ export function WhatsAppChatPanel({ leadId, className }: { leadId: string; class
                 maxLength={attachment ? CAPTION_MAX_LENGTH : undefined}
                 placeholder={attachment ? 'Add a caption (optional)' : 'Type a message'}
                 rows={1}
-                className="min-h-[42px] flex-1 resize-none rounded-lg border-0 bg-white px-3 py-2.5 text-[15px] leading-[22px] text-wa-ink placeholder:text-wa-muted focus:outline-none disabled:cursor-not-allowed disabled:text-wa-muted"
+                className="min-h-[42px] flex-1 resize-none rounded-lg border-0 bg-wa-bubble px-3 py-2.5 text-[15px] leading-[22px] text-wa-ink placeholder:text-wa-muted focus:outline-none disabled:cursor-not-allowed disabled:text-wa-muted"
               />
               <button
                 type="button"

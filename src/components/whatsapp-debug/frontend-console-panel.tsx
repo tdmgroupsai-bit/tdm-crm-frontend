@@ -32,7 +32,7 @@ export function FrontendConsolePanel() {
         {entries.length === 0 ? (
           <p className="text-sm text-slate-400">Nothing logged yet.</p>
         ) : (
-          <div className="max-h-80 overflow-auto rounded-xl bg-slate-900 p-3 font-mono text-[11px] leading-relaxed">
+          <div className="max-h-80 overflow-auto rounded-xl bg-code p-3 font-mono text-[11px] leading-relaxed">
             {[...entries].reverse().map((e) => (
               <div key={e.id} className="flex gap-2">
                 <span className="shrink-0 text-slate-500">{stamp(e.at)}</span>
@@ -44,7 +44,7 @@ export function FrontendConsolePanel() {
                 >
                   {e.level}
                 </span>
-                <span className="min-w-0 break-words text-slate-200">
+                <span className="min-w-0 break-words text-code-ink">
                   {e.message}
                   {e.count > 1 && <span className="text-slate-500"> ×{e.count}</span>}
                   {e.data !== undefined && <span className="text-slate-500"> {JSON.stringify(e.data)}</span>}

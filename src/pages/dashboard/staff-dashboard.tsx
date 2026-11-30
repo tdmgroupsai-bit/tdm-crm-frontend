@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { CheckCircle2, Contact, TrendingUp } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useAuthStore } from '@/store/auth-store'
@@ -10,12 +11,25 @@ import { CheckInCard } from '@/components/attendance/check-in-card'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { ButtonLink } from '@/components/ui/button-link'
 import { PageLoader } from '@/components/ui/spinner'
+import { LeadTrendChart } from '@/components/dashboard/lead-trend-chart'
+import { ConversionGauge } from '@/components/dashboard/conversion-gauge'
+import { conversionRate, dailyCounts, periodChange, statusBreakdown } from '@/lib/lead-analytics'
 
 export function StaffDashboard() {
   const user = useAuthStore((s) => s.user)
   const { data: summary, isLoading: loadingSummary } = useEmployeeSummary(user?.id)
   const { data: leads = [], isLoading: loadingLeads } = useLeads()
   const navigate = useNavigate()
+
+  const stats = useMemo(
+    () => ({
+      status: statusBreakdown(leads),
+      rate: conversionRate(leads),
+      week: periodChange(leads, 7),
+      spark: dailyCounts(leads, 14),
+    }),
+    [leads],
+  )
 
   if (loadingSummary || loadingLeads) return <PageLoader label="Loading your workspace…" />
 
@@ -28,6 +42,7 @@ export function StaffDashboard() {
           icon={TrendingUp}
           tone="brand"
           delay={0}
+          trend="Leads you're working"
           link={{ to: '/leads' }}
         />
         <StatCard
@@ -36,9 +51,20 @@ export function StaffDashboard() {
           icon={CheckCircle2}
           tone="emerald"
           delay={0.05}
+          trend={`${stats.rate}% conversion rate`}
           link={{ to: '/leads', search: { status: 'CONVERTED' } }}
         />
-        <StatCard label="My leads" value={leads.length} icon={Contact} tone="sky" delay={0.1} link={{ to: '/leads' }} />
+        <StatCard
+          label="My leads"
+          value={leads.length}
+          icon={Contact}
+          tone="sky"
+          delay={0.1}
+          change={stats.week.pct}
+          trend={`${stats.week.current} this week`}
+          sparkline={stats.spark}
+          link={{ to: '/leads' }}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
@@ -52,6 +78,27 @@ export function StaffDashboard() {
             <StatusDonut
               data={summary?.statusBreakdown ?? {}}
               onStatusClick={(status) => navigate({ to: '/leads', search: { status } })}
+            />
+          </CardBody>
+        </Card>
+
+        <Card className="xl:col-span-3">
+          <CardHeader title="My lead flow" subtitle="New leads against conversions" />
+          <CardBody>
+            <LeadTrendChart leads={leads} />
+          </CardBody>
+        </Card>
+
+        <Card className="xl:col-span-2">
+          <CardHeader title="My conversion" subtitle="Share of your leads that closed" />
+          <CardBody>
+            <ConversionGauge
+              rate={stats.rate}
+              stats={[
+                { label: 'Won', value: stats.status.CONVERTED ?? 0 },
+                { label: 'Active', value: summary?.activeWorkload ?? 0 },
+                { label: 'Lost', value: stats.status.LOST ?? 0 },
+              ]}
             />
           </CardBody>
         </Card>

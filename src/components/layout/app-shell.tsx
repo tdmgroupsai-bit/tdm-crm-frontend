@@ -8,7 +8,7 @@ export function AppShell() {
   usePushBridge()
 
   return (
-    <div className="flex min-h-dvh bg-slate-50">
+    <div className="app-canvas flex min-h-dvh">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />

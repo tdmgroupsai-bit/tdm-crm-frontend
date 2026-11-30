@@ -22,19 +22,20 @@ export function MobileBottomNav() {
 
   return (
     <>
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-100 bg-white/95 backdrop-blur lg:hidden">
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex glass border-t border-slate-200 lg:hidden">
         {primary.map((item) => {
           const active = pathname === item.to || pathname.startsWith(`${item.to}/`)
           return (
             <Link
               key={item.to}
               to={item.to}
-              className="flex flex-1 flex-col items-center gap-1 py-2.5"
+              className="relative flex flex-1 flex-col items-center gap-1 py-2.5"
             >
+              {active && <span className="absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-brand-500" />}
               <span className="relative">
                 <item.icon className={cn('size-5', active ? 'text-brand-600' : 'text-slate-400')} />
                 {hasDot(item.to) && pathname !== item.to && (
-                  <NavDot className="absolute -right-1 -top-0.5 ring-2 ring-white" />
+                  <NavDot className="absolute -right-1 -top-0.5 ring-2 ring-surface" />
                 )}
               </span>
               <span className={cn('text-[11px] font-medium', active ? 'text-brand-700' : 'text-slate-400')}>
@@ -50,7 +51,7 @@ export function MobileBottomNav() {
           >
             <span className="relative">
               <Menu className="size-5 text-slate-400" />
-              {moreHasDot && <NavDot className="absolute -right-1 -top-0.5 ring-2 ring-white" />}
+              {moreHasDot && <NavDot className="absolute -right-1 -top-0.5 ring-2 ring-surface" />}
             </span>
             <span className="text-[11px] font-medium text-slate-400">More</span>
           </button>

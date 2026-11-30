@@ -27,7 +27,7 @@ const SECTIONS: { title: string; body: string }[] = [
 export function PrivacyPolicyPage() {
   return (
     <div className="min-h-dvh bg-slate-50 px-6 py-12">
-      <article className="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+      <article className="mx-auto max-w-2xl rounded-2xl bg-surface p-8 shadow-sm ring-1 ring-slate-200">
         <div className="mb-6 flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
             <ShieldCheckIcon className="size-5" />
