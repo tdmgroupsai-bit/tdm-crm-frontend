@@ -1,0 +1,318 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* TDM Groups type system (matches tdmgroups.com). */
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Archivo", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* TDM teal, taken from the logo: bright aqua through to deep green-teal.
+     `brand` is theme-aware (tints go dark and text shades go light in dark
+     mode). `tdm` is the same scale left fixed, for solid fills like buttons. */
+  --color-brand-50: #ebfbf9;
+  --color-brand-100: #d0f6f1;
+  --color-brand-200: #a1ebe3;
+  --color-brand-300: #61dbd1;
+  --color-brand-400: #1dbcb5;
+  --color-brand-500: #009b96;
+  --color-brand-600: #007b78;
+  --color-brand-700: #006361;
+  --color-brand-800: #004a4a;
+  --color-brand-900: #003333;
+  --color-brand-950: #001d1e;
+
+  --color-tdm-400: #1dbcb5;
+  --color-tdm-500: #009b96;
+  --color-tdm-600: #007b78;
+  --color-tdm-700: #006361;
+
+  /* The website's lime highlight, for small moments of emphasis. */
+  --color-spark-200: #eef7c4;
+  --color-spark-300: #d9eb83;
+  --color-spark-500: #b8db4e;
+  --color-spark-700: #4f6b12;
+
+  /* Light-teal neutrals: the page canvas is slate-50, cards are `surface`. */
+  --color-surface: #ffffff;
+  --color-slate-50: #f1f9f8;
+  --color-slate-100: #e6f3f2;
+  --color-slate-200: #d3e7e5;
+  --color-slate-300: #b4d1ce;
+  --color-slate-400: #7a9a97;
+  --color-slate-500: #5a7a77;
+  --color-slate-600: #44625f;
+  --color-slate-700: #34504d;
+  --color-slate-800: #223a38;
+  --color-slate-900: #12292a;
+  --color-slate-950: #071819;
+
+  /* Code / console blocks stay dark in both themes. */
+  --color-code: #0f2223;
+  --color-code-ink: #dbe9e7;
+  --color-code-muted: #7fa09d;
+
+  /* WhatsApp Web's light theme — the WhatsApp inbox and chat panel only. */
+  --font-wa: "Segoe UI", "Helvetica Neue", Helvetica, "Lucida Grande", Arial, sans-serif;
+  --color-wa-panel: #f0f2f5;
+  --color-wa-hover: #f5f6f6;
+  --color-wa-line: #e9edef;
+  --color-wa-ink: #111b21;
+  --color-wa-muted: #667781;
+  --color-wa-icon: #54656f;
+  --color-wa-green: #00a884;
+  --color-wa-green-dark: #008069;
+  --color-wa-unread: #25d366;
+  --color-wa-canvas: #efeae2;
+  --color-wa-out: #d9fdd3;
+  --color-wa-tick: #53bdeb;
+  --color-wa-avatar: #dfe5e7;
+  --color-wa-bubble: #ffffff;
+  --color-wa-notice: #ffeecd;
+  --color-wa-out-soft: #d1f4cc;
+
+  --animate-blob: blob 9s infinite;
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-slide-up: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-scale-in: scale-in 0.2s ease-out both;
+  --animate-progress-indeterminate: progress-indeterminate 1.1s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow: glow 3s ease-in-out infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes progress-indeterminate {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+
+  @keyframes blob {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    33% {
+      transform: translate(30px, -40px) scale(1.1);
+    }
+    66% {
+      transform: translate(-20px, 20px) scale(0.95);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* Dark mode: the class on <html> swaps the variables, so every utility that
+   reads a theme colour follows without per-component `dark:` classes. */
+.dark {
+  color-scheme: dark;
+
+  --color-surface: #112021;
+  --color-slate-50: #0b1617;
+  --color-slate-100: #172b2c;
+  --color-slate-200: #1f3839;
+  --color-slate-300: #2b4a4b;
+  --color-slate-400: #5f8483;
+  --color-slate-500: #8aa9a7;
+  --color-slate-600: #a6c0be;
+  --color-slate-700: #c1d6d4;
+  --color-slate-800: #d9e8e6;
+  --color-slate-900: #eef6f5;
+  --color-slate-950: #f8fcfb;
+
+  --color-brand-50: #0e2c2d;
+  --color-brand-100: #11393a;
+  --color-brand-200: #17494a;
+  --color-brand-700: #6fdcd3;
+  --color-brand-800: #8be4dc;
+  --color-brand-900: #b4efe9;
+  --color-brand-950: #d5f7f3;
+
+  /* Status tints (badges, banners): dark fills, light text. */
+  --color-rose-50: #2d1519;
+  --color-rose-100: #3a1a20;
+  --color-rose-200: #4d2229;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-emerald-50: #0e2a21;
+  --color-emerald-100: #123629;
+  --color-emerald-200: #174a37;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-amber-50: #2c2210;
+  --color-amber-100: #382a12;
+  --color-amber-200: #4d3a14;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-sky-50: #0f2431;
+  --color-sky-100: #122f40;
+  --color-sky-200: #174059;
+  --color-sky-700: #7dd3fc;
+  --color-sky-800: #bae6fd;
+  --color-violet-50: #1f1a36;
+  --color-violet-100: #2a2247;
+  --color-violet-200: #382d63;
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+  --color-violet-900: #ede9fe;
+  --color-orange-50: #2d1b0e;
+  --color-orange-100: #3a2210;
+  --color-orange-200: #4d2d12;
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fed7aa;
+
+  /* WhatsApp Web's dark palette for the inbox and chat panel. */
+  --color-wa-panel: #202c33;
+  --color-wa-hover: #2a3942;
+  --color-wa-line: #222d34;
+  --color-wa-ink: #e9edef;
+  --color-wa-muted: #8696a0;
+  --color-wa-icon: #aebac1;
+  --color-wa-canvas: #0b141a;
+  --color-wa-out: #005c4b;
+  --color-wa-avatar: #6a7175;
+  --color-wa-bubble: #202c33;
+  --color-wa-notice: #3b3320;
+  --color-wa-out-soft: #0c4a3e;
+}
+
+/* Brand-coloured text reads dim on dark surfaces, so lift it. */
+.dark .text-brand-500,
+.dark .text-brand-600 {
+  color: var(--color-brand-400);
+}
+
+@layer base {
+  * {
+    @apply border-slate-200;
+  }
+  html {
+    @apply antialiased;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 100;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+}
+
+@layer components {
+  /* Flat light-teal canvas behind the app. */
+  .app-canvas {
+    background-color: var(--color-slate-50);
+  }
+  /* Frosted bar (top bar, mobile nav) that follows the theme. */
+  .glass {
+    background-color: color-mix(in oklab, var(--color-surface) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  }
+  /* Headline gradient, echoing the logo's aqua-to-deep-teal fade. */
+  .text-gradient-brand {
+    background-image: linear-gradient(105deg, var(--color-brand-900) 0%, var(--color-brand-600) 55%, var(--color-brand-400) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-300) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--color-slate-300);
+    border-radius: 9999px;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  /* Chat background: WhatsApp's beige canvas with a faint doodle tile. */
+  .wa-wallpaper {
+    background-color: theme(--color-wa-canvas);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23c9bfb0' stroke-opacity='.3' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 30l10-9 10 9v12H14z'/%3E%3Cpath d='M21 42v-7h6v7'/%3E%3Cpath d='M64 14h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H74l-6 5v-5h-4a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z'/%3E%3Ccircle cx='128' cy='28' r='9'/%3E%3Cpath d='M128 23v5l3 3'/%3E%3Cpath d='M32 82l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M82 70c-4-5-12-2-12 4 0 7 12 13 12 13s12-6 12-13c0-6-8-9-12-4z'/%3E%3Ccircle cx='126' cy='86' r='6'/%3E%3Cpath d='M131 91l11 11m-4-4l-4 4m8-8'/%3E%3Cpath d='M16 128h20v18H16zM16 134h20M22 124v8M30 124v8'/%3E%3Cpath d='M70 138c0-8 6-14 12-14s12 6 12 14M82 124v-5M66 138h32'/%3E%3Cpath d='M120 128l18 6-7 3-3 7z'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

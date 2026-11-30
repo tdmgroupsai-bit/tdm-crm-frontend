@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useRouterState } from '@tanstack/react-router'
+import { Menu, RefreshCw } from 'lucide-react'
+import { NAV_ITEMS } from '@/lib/nav-config'
+import { cn } from '@/lib/utils'
+import { NotificationBell } from '@/components/notifications/notification-bell'
+import { MobileDrawer } from './mobile-drawer'
+import { BrandMark } from '@/components/ui/brand-logo'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
+
+export function Topbar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const qc = useQueryClient()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [spinning, setSpinning] = useState(false)
+
+  const current = NAV_ITEMS.find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`))
+
+  const handleRefresh = () => {
+    setSpinning(true)
+    qc.invalidateQueries().finally(() => setTimeout(() => setSpinning(false), 500))
+  }
+
+  return (
+    <>
+      <header className="glass safe-top sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 px-4 sm:px-6">
+        <button
+          onClick={() => setDrawerOpen(true)}
+          className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
+        >
+          <Menu className="size-5" />
+        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <BrandMark className="size-8 rounded-lg p-1" />
+        </div>
+
+        <div className="flex min-w-0 items-center gap-2.5">
+          {current?.icon && (
+            <span className="hidden size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-600/10 sm:flex">
+              <current.icon className="size-4" />
+            </span>
+          )}
+          <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+            {current?.label ?? 'Dashboard'}
+          </h1>
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          <span className="hidden items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-brand-700 ring-1 ring-inset ring-brand-600/20 sm:inline-flex">
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-400 opacity-75" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-brand-500" />
+            </span>
+            Live
+          </span>
+          <button
+            onClick={handleRefresh}
+            title="Refresh data"
+            className="flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-brand-50 hover:text-brand-700"
+          >
+            <RefreshCw className={cn('size-4', spinning && 'animate-spin')} />
+          </button>
+          <ThemeToggle />
+          <NotificationBell />
+        </div>
+      </header>
+      <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+    </>
+  )
+}
