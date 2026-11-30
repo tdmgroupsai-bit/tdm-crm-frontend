@@ -26,6 +26,7 @@ export const queryKeys = {
   leads: {
     list: (query?: unknown) => ['leads', query] as const,
     detail: (id: string) => ['leads', id] as const,
+    handedOver: ['leads', 'handed-over'] as const,
     siteVisits: (id: string) => ['leads', id, 'site-visits'] as const,
     teamPerformance: ['leads', 'team-performance'] as const,
     // Under the 'leads' prefix on purpose: every lead mutation's
@@ -57,6 +58,7 @@ export const queryKeys = {
   targets: {
     mine: (query?: unknown) => ['targets', 'me', query] as const,
     team: (query?: unknown) => ['targets', 'team', query] as const,
+    detail: (id: string) => ['targets', 'detail', id] as const,
   },
   integrations: {
     all: ['platform-integrations'] as const,
@@ -97,5 +99,13 @@ export const queryKeys = {
   notifications: {
     list: (unreadOnly?: boolean) => ['notifications', unreadOnly] as const,
     unreadCount: ['notifications', 'unread-count'] as const,
+  },
+  followUps: {
+    leads: (query?: unknown) => ['follow-ups', 'leads', query] as const,
+    templates: ['follow-ups', 'templates'] as const,
+    broadcasts: (page?: number) => ['follow-ups', 'broadcasts', page] as const,
+    broadcast: (id: string) => ['follow-ups', 'broadcast', id] as const,
+    recipients: (id: string) => ['follow-ups', 'broadcast', id, 'recipients'] as const,
+    managedTemplates: ['follow-ups', 'managed-templates'] as const,
   },
 }

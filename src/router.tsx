@@ -24,6 +24,7 @@ import { IntegrationsPage } from '@/pages/integrations-page'
 import { WhatsAppInboxPage } from '@/pages/whatsapp-inbox-page'
 import { WhatsAppDebugPage } from '@/pages/whatsapp-debug-page'
 import { WhatsAppAdsPage } from '@/pages/whatsapp-ads-page'
+import { FollowUpsPage } from '@/pages/follow-ups-page'
 import { AttendancePage } from '@/pages/attendance-page'
 import { OrgAttendancePage } from '@/pages/org-attendance-page'
 import { TargetsPage } from '@/pages/targets-page'
@@ -183,6 +184,12 @@ export interface LeadsSearch {
   /** Lead date range, each end YYYY-MM-DD — see LeadDateRangeFilter. */
   from?: string
   to?: string
+  /** A project id: leads interested in it, as their main or an extra project. */
+  project?: string
+  /** A project location: leads interested in a project there. */
+  location?: string
+  /** 'handed': the "Assigned by me" tab. */
+  view?: 'handed'
 }
 
 const leadsRoute = createRoute({
@@ -203,6 +210,9 @@ const leadsRoute = createRoute({
       mine: search.mine === true || search.mine === 'true' ? true : undefined,
       from: day(search.from),
       to: day(search.to),
+      project: text(search.project),
+      location: text(search.location),
+      view: search.view === 'handed' ? 'handed' : undefined,
     }
   },
 })
@@ -254,6 +264,14 @@ const whatsappAdsRoute = createRoute({
   path: '/whatsapp-ads',
   component: WhatsAppAdsPage,
   beforeLoad: requireRole([UserRole.ADMIN]),
+})
+
+// Pick leads with filters and send them a WhatsApp template (with the brochure) in one go.
+const followUpsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: '/follow-ups',
+  component: FollowUpsPage,
+  beforeLoad: requireRole(ORG_MEMBER_ROLES),
 })
 
 const reportsRoute = createRoute({
@@ -326,6 +344,7 @@ const routeTree = rootRoute.addChildren([
     whatsappInboxRoute,
     whatsappDebugRoute,
     whatsappAdsRoute,
+    followUpsRoute,
     reportsRoute,
     integrationsRoute,
     attendanceRoute,
