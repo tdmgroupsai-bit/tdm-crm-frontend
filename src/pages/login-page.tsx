@@ -112,7 +112,7 @@ export function LoginPage() {
             <span className="text-xs font-semibold uppercase tracking-[0.14em]">Secure sign in</span>
           </div>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Welcome back</h2>
-          <p className="mt-1 text-sm text-slate-500">Sign in to continue to the TDM CRM.</p>
+          <p className="mt-1 text-sm text-slate-500">Sign in to continue to {APP_NAME}.</p>
 
           <form className="mt-8 flex flex-col gap-4" onSubmit={handleSubmit((v) => login.mutate(v))}>
             <Field label="Email address" error={errors.email?.message} required>

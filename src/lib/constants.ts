@@ -17,16 +17,26 @@ export const MUTATION_RETRY_COUNT = envNumber(import.meta.env.VITE_MUTATION_RETR
 
 // --- Branding (whitelabel-able via env) -------------------------------------
 
-export const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'TDM Groups'
-export const APP_FULL_NAME = import.meta.env.VITE_APP_FULL_NAME ?? 'TDM Groups CRM'
-export const APP_LEGAL_NAME = import.meta.env.VITE_APP_LEGAL_NAME ?? 'TDM Groups'
+// The only brand names the app may ever show are the client it is delivered to
+// or TDM Groups. Set VITE_APP_NAME to the client's name (e.g. "ABC Realty") and
+// everything below follows from it; every other value is an optional override.
+// Logos: drop the client's files in /public and point VITE_APP_LOGO_URL and
+// VITE_APP_LOGO_MARK_URL at them (see README → "White-labelling").
+
+export const APP_NAME = import.meta.env.VITE_APP_NAME || 'TDM Groups'
+export const APP_FULL_NAME = import.meta.env.VITE_APP_FULL_NAME || `${APP_NAME} CRM`
+export const APP_LEGAL_NAME = import.meta.env.VITE_APP_LEGAL_NAME || APP_NAME
 export const APP_TAGLINE =
-  import.meta.env.VITE_APP_TAGLINE ?? 'Manage your entire operations team with the TDM CRM'
+  import.meta.env.VITE_APP_TAGLINE || `Manage your entire operations team with ${APP_NAME}`
 /** Short line under the logo in the sidebar, where the full tagline would not fit. */
 export const APP_SUBTITLE = 'Operations CRM'
 export const APP_DESCRIPTION =
-  import.meta.env.VITE_APP_DESCRIPTION ??
-  'TDM CRM — manage your entire operations team in one place.'
+  import.meta.env.VITE_APP_DESCRIPTION ||
+  `${APP_NAME} — manage your entire operations team in one place.`
+/** Optional client logo overrides; unset = the bundled TDM Groups logo. */
+export const APP_LOGO_URL: string | undefined = import.meta.env.VITE_APP_LOGO_URL || undefined
+export const APP_LOGO_MARK_URL: string | undefined =
+  import.meta.env.VITE_APP_LOGO_MARK_URL || undefined
 export const APP_MARKETING_BLURB =
   import.meta.env.VITE_APP_MARKETING_BLURB ??
   'Leads, tasks, attendance, targets and reports for every role, together in one simple workspace.'

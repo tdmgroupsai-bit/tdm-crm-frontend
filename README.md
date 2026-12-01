@@ -239,3 +239,19 @@ To re-verify yourself:
   `formatCurrency()` in `src/lib/utils.ts`.
 #   R e a l E s t a t e - C R M - F r o n t e n d  
  
+## White-labelling for a client
+
+The app only ever shows one of two brand names: the client it is delivered to, or TDM Groups.
+To deliver it to a client (for example "ABC Realty"):
+
+1. In `.env.production` set `VITE_APP_NAME=ABC Realty`. The page title, sidebar, login screen,
+   privacy policy, installable-app name and share messages all follow from it.
+   Optional overrides: `VITE_APP_FULL_NAME`, `VITE_APP_LEGAL_NAME`, `VITE_APP_TAGLINE`, `VITE_APP_DESCRIPTION`.
+2. Put the client's logo files in `public/brand/` and set `VITE_APP_LOGO_URL=/brand/logo.png`
+   (wordmark) and `VITE_APP_LOGO_MARK_URL=/brand/logo-mark.png` (square mark). Unset = TDM Groups logo.
+3. Replace `public/favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
+   `icon-maskable-512.png` and `badge-96.png` with the client's icons.
+4. Rebuild (`npm run build`) — `VITE_*` values are baked in at build time.
+
+For a separate Cloudflare deployment, also change `name` in `wrangler.jsonc` (it appears in the
+`*.workers.dev` URL).

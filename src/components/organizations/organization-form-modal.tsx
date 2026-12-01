@@ -173,7 +173,7 @@ export function OrganizationFormModal({
             </Select>
           </Field>
           <Field label="Address" className="sm:col-span-2">
-            <Input {...register('address')} placeholder="MG Road, Indore, MP" />
+            <Input {...register('address')} placeholder="Street, city, state" />
           </Field>
           <Field label="Max users" error={errors.maxUsers?.message}>
             <Input type="number" min={1} {...register('maxUsers')} placeholder="20" />

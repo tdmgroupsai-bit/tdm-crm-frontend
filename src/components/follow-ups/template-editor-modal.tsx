@@ -44,7 +44,7 @@ const BLANKS: { name: string; source: ParameterSource; label: string; sample: st
   { name: 'project_location', source: 'PROJECT_LOCATION', label: 'Project location', sample: 'Sector 21, Gurugram' },
   { name: 'agent_name', source: 'ASSIGNEE_NAME', label: 'Assigned person', sample: 'Priya' },
   { name: 'sender_name', source: 'SENDER_NAME', label: 'Sender’s name', sample: 'Asha' },
-  { name: 'company_name', source: 'ORGANIZATION_NAME', label: 'Company name', sample: 'HM Realty' },
+  { name: 'company_name', source: 'ORGANIZATION_NAME', label: 'Company name', sample: 'Your Company' },
 ]
 
 const SAMPLE_BY_SOURCE = Object.fromEntries(BLANKS.map((b) => [b.source, b.sample])) as Partial<Record<ParameterSource, string>>

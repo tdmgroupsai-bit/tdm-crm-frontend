@@ -16,7 +16,7 @@ const samplePayload = (platform: LeadSource) => ({
   unitType: '2BHK',
   budgetMin: 3500000,
   budgetMax: 5000000,
-  city: 'Indore',
+  city: 'Mumbai',
   message: 'Looking for a corner plot',
 })
 
