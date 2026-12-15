@@ -3,9 +3,11 @@ import { Sidebar } from './sidebar'
 import { Topbar } from './topbar'
 import { MobileBottomNav } from './mobile-bottom-nav'
 import { usePushBridge } from '@/hooks/use-push-notifications'
+import { useLocationSharingBridge } from '@/hooks/use-location-sharing'
 
 export function AppShell() {
   usePushBridge()
+  useLocationSharingBridge()
 
   return (
     <div className="app-canvas flex min-h-dvh">

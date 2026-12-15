@@ -870,6 +870,20 @@ export interface Attendance {
   updatedAt: string
 }
 
+export interface LocationPoint {
+  lat: number
+  lng: number
+  accuracy?: number | null
+  capturedAt?: string | null
+}
+
+export interface EmployeeLocations {
+  date: string
+  checkIn: { lat: number; lng: number; accuracy: number | null; at: string | null } | null
+  pings: { lat: number; lng: number; accuracy: number | null; source: 'CHECK_IN' | 'PING'; capturedAt: string }[]
+  last: { lat: number; lng: number; accuracy: number | null; source: 'CHECK_IN' | 'PING'; capturedAt: string } | null
+}
+
 export interface TeamAttendanceItem {
   userId: string
   fullName: string
@@ -882,6 +896,10 @@ export interface TeamAttendanceItem {
   checkOutSummary: string | null
   checkOutCounts: WorkReportCounts | null
   workedLeads: WorkedLead[]
+  /** Where the employee checked in from (browser geolocation), if shared. */
+  checkInLocation?: LocationPoint | null
+  /** The latest location ping (falls back to the check-in point). */
+  lastLocation?: LocationPoint | null
 }
 
 export interface LeaveRequest {

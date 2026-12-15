@@ -1,10 +1,20 @@
 import { apiClient } from '@/lib/api-client'
-import type { Attendance, AttendanceStatus, TeamAttendanceItem } from '@/types'
+import type { Attendance, AttendanceStatus, EmployeeLocations, TeamAttendanceItem } from '@/types'
 import type { WorkReportCounts } from '@/lib/work-report'
 
 export interface CheckInPayload {
   dayType: Extract<AttendanceStatus, 'PRESENT' | 'HALF_DAY' | 'ON_SITE_VISIT'>
   notes?: string
+  /** Where the employee is at check-in (browser geolocation; omitted if denied). */
+  lat?: number
+  lng?: number
+  accuracy?: number
+}
+
+export interface LocationPingPayload {
+  lat: number
+  lng: number
+  accuracy?: number
 }
 
 export interface CheckOutPayload {
@@ -45,4 +55,14 @@ export const attendanceApi = {
 
   forEmployee: (employeeId: string, query: AttendanceRangeQuery = {}) =>
     apiClient.get<Attendance[]>(`/attendance/${employeeId}`, { params: query }).then((r) => r.data),
+
+  /** Record a location ping for the caller's open work day (sent ~every 20 min while open). */
+  recordLocation: (payload: LocationPingPayload) =>
+    apiClient.post<{ ok: true; capturedAt: string }>('/attendance/location', payload).then((r) => r.data),
+
+  /** An employee's check-in point and location trail for a day. */
+  locations: (employeeId: string, date?: string) =>
+    apiClient
+      .get<EmployeeLocations>(`/attendance/${employeeId}/locations`, { params: date ? { date } : {} })
+      .then((r) => r.data),
 }

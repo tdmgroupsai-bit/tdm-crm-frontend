@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { UsersRound } from 'lucide-react'
+import { MapPin, UsersRound } from 'lucide-react'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +10,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { WorkReport } from './work-report'
 import { useOrgAttendance, useTeamAttendance } from '@/hooks/queries/use-attendance'
 import { ATTENDANCE_STATUS_LABELS } from '@/lib/constants'
+import { mapsLink } from '@/lib/geo'
 import { cn, formatRoleLabel, formatTime } from '@/lib/utils'
 
 function todayIso() {
@@ -67,6 +68,18 @@ export function TeamAttendanceTable({ scope = 'team' }: { scope?: 'team' | 'org'
                       {r.checkInAt && ` · In ${formatTime(r.checkInAt)}`}
                       {r.checkOutAt && ` · Out ${formatTime(r.checkOutAt)}`}
                     </p>
+                    {r.lastLocation && (
+                      <a
+                        href={mapsLink(r.lastLocation.lat, r.lastLocation.lng)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline"
+                      >
+                        <MapPin className="size-3" />
+                        Location{r.lastLocation.capturedAt ? ` · ${formatTime(r.lastLocation.capturedAt)}` : ''}
+                      </a>
+                    )}
                   </div>
                   {r.status ? (
                     <Badge variant={BADGE_VARIANT[r.status] ?? 'neutral'}>
