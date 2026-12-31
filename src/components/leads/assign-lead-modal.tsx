@@ -10,10 +10,10 @@ import type { Lead } from '@/types'
 /**
  * Assign one lead (`lead`) or a whole selection (`leads`) to someone.
  *
- * Hot leads from platforms are auto-assigned to a Manager, but after that
- * they move like any other lead: an Admin can hand any lead to anyone in the
- * organization, across teams; a Manager to themselves, their own team, or
- * another Manager.
+ * Hot leads from platforms are allocated round robin, but after that they
+ * move like any other lead: the MD / system admin can hand any lead to anyone
+ * in the organization; everyone else with `leads.reassign` to themselves or
+ * someone in their own team. People are listed by designation.
  */
 export function AssignLeadModal({
   open,

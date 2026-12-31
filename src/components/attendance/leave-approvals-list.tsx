@@ -84,7 +84,11 @@ export function LeaveApprovalsList({ scope = 'team' }: { scope?: 'team' | 'org' 
                     {formatDate(r.startDate)} – {formatDate(r.endDate)} · {r.reason}
                   </p>
                 </div>
-                {r.status === LeaveStatus.PENDING ? (
+                {r.status === LeaveStatus.PENDING && r.canReview === false ? (
+                  <span className="shrink-0 text-xs text-slate-400">
+                    {r.approver ? `Waiting for ${r.approver.firstName} ${r.approver.lastName}` : 'Waiting for approval'}
+                  </span>
+                ) : r.status === LeaveStatus.PENDING ? (
                   <div className="flex shrink-0 gap-1.5">
                     <Button
                       size="sm"

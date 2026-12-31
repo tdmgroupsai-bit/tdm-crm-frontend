@@ -1,72 +1,58 @@
-import { useUsers } from './use-users'
-import { usePeerManagers } from './use-team'
-import { useAuthStore } from '@/store/auth-store'
-import { STAFF_ROLES } from '@/lib/constants'
-import { UserRole, type User } from '@/types'
+import { useMemo } from 'react'
+import { useAssignablePeople as useAssignablePeopleQuery } from './use-people'
+import type { AssignablePerson } from '@/types/access'
 
 export interface AssignableGroup {
   label: string
   candidates: { id: string; label: string }[]
 }
 
-const fullName = (u: { firstName: string; lastName: string }) => `${u.firstName} ${u.lastName}`
+/** Nobody is a "peer" to hand over to any more: leads move within the viewer's own team. */
+const NO_PEERS: ReadonlySet<string> = new Set()
 
 /**
- * Everyone an Admin can hand a lead to, grouped by team: each Manager
- * followed by their sales team, then sales people without a manager.
+ * Everyone the viewer may hand leads to (GET /people/assignable — themselves
+ * and their team; the whole organization for the MD / system admin), grouped
+ * for a picker by designation, most senior first. The viewer comes first.
  */
-function teamGroups(users: User[]): AssignableGroup[] {
-  const active = users.filter((u) => u.isActive && (u.role === UserRole.MANAGER || STAFF_ROLES.includes(u.role)))
-  const byName = (a: User, b: User) => fullName(a).localeCompare(fullName(b))
-  const managers = active.filter((u) => u.role === UserRole.MANAGER).sort(byName)
-  const managerIds = new Set(managers.map((m) => m.id))
-  const staffOf = (managerId: string | null) =>
-    active
-      .filter((u) => STAFF_ROLES.includes(u.role) && (managerId ? u.managerId === managerId : !u.managerId || !managerIds.has(u.managerId)))
-      .sort(byName)
-      .map((u) => ({ id: u.id, label: `${fullName(u)} (${u.role})` }))
-
-  const groups = managers.map((m) => ({
-    label: `${fullName(m)}’s team`,
-    candidates: [{ id: m.id, label: `${fullName(m)} (Manager)` }, ...staffOf(m.id)],
-  }))
-  const unteamed = staffOf(null)
-  if (unteamed.length > 0) groups.push({ label: 'Not in a team', candidates: unteamed })
+export function groupAssignable(people: AssignablePerson[]): AssignableGroup[] {
+  const self = people.filter((p) => p.isSelf)
+  const byLevel = new Map<number, { label: string; people: AssignablePerson[] }>()
+  for (const p of people) {
+    if (p.isSelf) continue
+    const level = p.designation?.level ?? Number.MAX_SAFE_INTEGER
+    const group = byLevel.get(level) ?? { label: p.designation?.name ?? 'No designation', people: [] }
+    group.people.push(p)
+    byLevel.set(level, group)
+  }
+  const groups: AssignableGroup[] = []
+  if (self.length > 0) {
+    groups.push({
+      label: 'You',
+      candidates: self.map((p) => ({
+        id: p.id,
+        label: `${p.fullName} (you${p.designation ? ` · ${p.designation.name}` : ''})`,
+      })),
+    })
+  }
+  for (const [, g] of [...byLevel.entries()].sort(([a], [b]) => a - b)) {
+    groups.push({
+      label: g.label,
+      candidates: [...g.people]
+        .sort((a, b) => a.fullName.localeCompare(b.fullName))
+        .map((p) => ({ id: p.id, label: p.designation ? `${p.fullName} (${p.designation.name})` : p.fullName })),
+    })
+  }
   return groups
 }
 
 /**
- * Who the signed-in user may hand leads to, grouped for a picker: an Admin
- * anyone in the organization, team by team; a Manager themselves, their own
- * team, or another Manager (`peerIds` — handing over to one takes the leads
- * out of the Manager's view).
+ * Who the signed-in user may hand leads to, grouped for a picker. `peerIds`
+ * is kept for the pickers' handover wording and is always empty now that
+ * leads only move inside the viewer's own team.
  */
-export function useAssignablePeople(enabled = true): { groups: AssignableGroup[]; peerIds: Set<string> } {
-  const currentUser = useAuthStore((s) => s.user)
-  const isManager = currentUser?.role === UserRole.MANAGER
-  // An Admin's user list is the whole org; a Manager's only their own team.
-  const { data: users } = useUsers(enabled)
-  const { data: peers } = usePeerManagers(enabled && isManager)
-
-  if (!currentUser) return { groups: [], peerIds: new Set() }
-  if (!isManager) return { groups: teamGroups(users ?? []), peerIds: new Set() }
-
-  return {
-    groups: [
-      {
-        label: 'You & your team',
-        candidates: [
-          { id: currentUser.id, label: `${fullName(currentUser)} (you)` },
-          ...(users ?? [])
-            .filter((u) => STAFF_ROLES.includes(u.role) && u.isActive)
-            .map((u) => ({ id: u.id, label: `${fullName(u)} (${u.role})` })),
-        ],
-      },
-      {
-        label: 'Hand over to another manager',
-        candidates: (peers ?? []).map((m) => ({ id: m.id, label: `${fullName(m)} (Manager)` })),
-      },
-    ],
-    peerIds: new Set((peers ?? []).map((m) => m.id)),
-  }
+export function useAssignablePeople(enabled = true): { groups: AssignableGroup[]; peerIds: ReadonlySet<string> } {
+  const { data } = useAssignablePeopleQuery(enabled)
+  const groups = useMemo(() => groupAssignable(data ?? []), [data])
+  return { groups, peerIds: NO_PEERS }
 }

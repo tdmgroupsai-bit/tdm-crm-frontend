@@ -17,6 +17,7 @@ import {
   useUpdateMyProfile,
 } from '@/hooks/queries/use-employees'
 import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { cleanPayload, formatDate, formatRoleLabel } from '@/lib/utils'
 
 const schema = z.object({
@@ -48,6 +49,7 @@ type PasswordFormValues = z.infer<typeof passwordSchema>
 export function ProfilePage() {
   const user = useAuthStore((s) => s.user)
   const { data: profile, isLoading } = useEmployeeProfile(user?.id)
+  const { me } = useAccess()
   const updateProfile = useUpdateMyProfile()
   const changeEmail = useChangeMyEmail()
   const changePassword = useChangeMyPassword()
@@ -86,7 +88,11 @@ export function ProfilePage() {
     )
 
   const infoRows = [
-    { icon: Briefcase, label: 'Role', value: formatRoleLabel(profile.role) },
+    {
+      icon: Briefcase,
+      label: 'Designation',
+      value: `${me?.designationName ?? formatRoleLabel(profile.role)}${me?.isSystemAdmin ? ' · System admin' : ''}`,
+    },
     { icon: UserCog, label: 'Reporting manager', value: profile.managerName ?? '—' },
     { icon: Calendar, label: 'Joining date', value: formatDate(profile.joiningDate) },
     { icon: IdCard, label: 'Employee code', value: profile.employeeCode ?? 'Not assigned yet' },

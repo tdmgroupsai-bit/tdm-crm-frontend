@@ -7,7 +7,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { TaskFormModal } from './task-form-modal'
 import { useCompleteTask, useDeleteTask } from '@/hooks/queries/use-tasks'
 import { useAuthStore } from '@/store/auth-store'
-import { ASSIGNER_ROLES, TASK_PRIORITY_COLORS, TASK_PRIORITY_LABELS, TASK_STATUS_COLORS, TASK_TYPE_LABELS } from '@/lib/constants'
+import { useAccess } from '@/hooks/use-access'
+import { TASK_PRIORITY_COLORS, TASK_PRIORITY_LABELS, TASK_STATUS_COLORS, TASK_TYPE_LABELS } from '@/lib/constants'
 import { formatDateTime } from '@/lib/utils'
 import { TaskPriority, TaskStatus, type Task } from '@/types'
 
@@ -15,6 +16,7 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
   const complete = useCompleteTask()
   const del = useDeleteTask()
   const authUser = useAuthStore((s) => s.user)
+  const managesTeam = useAccess().can('team.view')
   const [editing, setEditing] = useState<Task | null>(null)
   const [deleting, setDeleting] = useState<Task | null>(null)
   const [completing, setCompleting] = useState<Task | null>(null)
@@ -79,7 +81,7 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
 
           {task.status === TaskStatus.PENDING &&
             !!authUser &&
-            (task.createdById === authUser.id || ASSIGNER_ROLES.includes(authUser.role)) && (
+            (task.createdById === authUser.id || managesTeam) && (
             <div className="flex shrink-0 items-center gap-1">
               <button
                 onClick={() => setEditing(task)}

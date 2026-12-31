@@ -9,6 +9,7 @@ import { WorkCountChips, WorkedLeadChips } from '@/components/attendance/work-re
 import { totalWorkReportCount, workReportText } from '@/lib/work-report'
 import { useEmployeeAttendance } from '@/hooks/queries/use-attendance'
 import { exportToCsv } from '@/lib/export-csv'
+import { useAccess } from '@/hooks/use-access'
 import { ATTENDANCE_STATUS_COLORS, ATTENDANCE_STATUS_LABELS } from '@/lib/constants'
 import { formatDate, formatLeadNumber, formatTime } from '@/lib/utils'
 import { AttendanceStatus, type Attendance } from '@/types'
@@ -27,6 +28,7 @@ function formatDuration(minutes: number | null): string {
 
 /** Check-in / check-out history for one employee, with each day's check-out work report. */
 export function UserAttendanceTab({ userId, fullName }: { userId: string; fullName: string }) {
+  const canExport = useAccess().can('leads.export')
   const [range, setRange] = useState(() => ({
     from: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
     to: format(new Date(), 'yyyy-MM-dd'),
@@ -93,20 +95,22 @@ export function UserAttendanceTab({ userId, fullName }: { userId: string; fullNa
           <span className="text-sm text-slate-400">to</span>
           <Input type="date" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
         </div>
-        <Button
-          variant="secondary"
-          disabled={records.length === 0}
-          onClick={() =>
-            exportToCsv(
-              `attendance-${fullName}-${range.from}-to-${range.to}`,
-              columns.map((c) => c.header),
-              rowsForExport(columns, records),
-            )
-          }
-        >
-          <Download className="size-4" />
-          Export CSV
-        </Button>
+        {canExport && (
+          <Button
+            variant="secondary"
+            disabled={records.length === 0}
+            onClick={() =>
+              exportToCsv(
+                `attendance-${fullName}-${range.from}-to-${range.to}`,
+                columns.map((c) => c.header),
+                rowsForExport(columns, records),
+              )
+            }
+          >
+            <Download className="size-4" />
+            Export CSV
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

@@ -8,8 +8,7 @@ import { PageLoader } from '@/components/ui/spinner'
 import { TaskList } from '@/components/tasks/task-list'
 import { TaskFormModal } from '@/components/tasks/task-form-modal'
 import { useMyTasks, useTasksAssignedByMe } from '@/hooks/queries/use-tasks'
-import { useAuthStore } from '@/store/auth-store'
-import { ASSIGNER_ROLES } from '@/lib/constants'
+import { useAccess } from '@/hooks/use-access'
 import { TaskStatus } from '@/types'
 import type { TaskSourceFilter } from '@/api/tasks.api'
 
@@ -26,8 +25,8 @@ const SOURCE_TABS = [
 ] as const
 
 export function TodoPage() {
-  const authUser = useAuthStore((s) => s.user)
-  const canAssign = !!authUser && ASSIGNER_ROLES.includes(authUser.role)
+  // Anyone with a team can hand tasks to the people in it.
+  const canAssign = useAccess().can('team.view')
 
   const [tab, setTab] = useState<(typeof STATUS_TABS)[number]['value']>('PENDING')
   const [source, setSource] = useState<(typeof SOURCE_TABS)[number]['value']>('ALL')

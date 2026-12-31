@@ -9,12 +9,12 @@ import { StatusPill } from '@/components/ui/badge'
 import { SpreadsheetTable, rowsForExport, type SheetColumn } from '@/components/ui/spreadsheet-table'
 import { useActivityReport } from '@/hooks/queries/use-activities'
 import { useUsers } from '@/hooks/queries/use-users'
-import { useAuthStore } from '@/store/auth-store'
 import { exportToCsv } from '@/lib/export-csv'
-import { ASSIGNER_ROLES, ATTENDANCE_STATUS_COLORS, ATTENDANCE_STATUS_LABELS, EMPLOYEE_MODULE_ROLES } from '@/lib/constants'
+import { useAccess } from '@/hooks/use-access'
+import { ATTENDANCE_STATUS_COLORS, ATTENDANCE_STATUS_LABELS } from '@/lib/constants'
 import { formatDateTime, formatLeadNumber } from '@/lib/utils'
 import { workReportText } from '@/lib/work-report'
-import { AttendanceStatus, type ActivityReportDay } from '@/types'
+import { AttendanceStatus, UserRole, type ActivityReportDay } from '@/types'
 
 type Granularity = 'DAILY' | 'WEEKLY' | 'MONTHLY'
 
@@ -135,8 +135,9 @@ function aggregate(days: ActivityReportDay[], granularity: Granularity): ReportR
  * used when it's embedded in that employee's detail page.
  */
 export function EmployeeActivityReport({ fixedEmployeeId }: { fixedEmployeeId?: string } = {}) {
-  const authUser = useAuthStore((s) => s.user)
-  const canPickEmployee = !fixedEmployeeId && !!authUser && ASSIGNER_ROLES.includes(authUser.role)
+  const { can } = useAccess()
+  const canExport = can('leads.export')
+  const canPickEmployee = !fixedEmployeeId && can('team.view')
   const { data: users } = useUsers(canPickEmployee)
 
   const [granularity, setGranularity] = useState<Granularity>('DAILY')
@@ -145,7 +146,8 @@ export function EmployeeActivityReport({ fixedEmployeeId }: { fixedEmployeeId?: 
   const employeeId = fixedEmployeeId ?? pickedEmployeeId
 
   const employeeOptions = useMemo(
-    () => (users ?? []).filter((u) => EMPLOYEE_MODULE_ROLES.includes(u.role)),
+    // Everyone in the organization keeps attendance and activity now, the MD included.
+    () => (users ?? []).filter((u) => u.role !== UserRole.SUPER_ADMIN),
     [users],
   )
 
@@ -232,10 +234,12 @@ export function EmployeeActivityReport({ fixedEmployeeId }: { fixedEmployeeId?: 
           <span className="text-sm text-slate-400">to</span>
           <Input type="date" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
         </div>
-        <Button variant="secondary" onClick={handleExport} disabled={rows.length === 0}>
-          <Download className="size-4" />
-          Export CSV
-        </Button>
+        {canExport && (
+          <Button variant="secondary" onClick={handleExport} disabled={rows.length === 0}>
+            <Download className="size-4" />
+            Export CSV
+          </Button>
+        )}
       </div>
 
       <SpreadsheetTable

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
-import { navForRole } from '@/lib/nav-config'
+import { useNavItems } from '@/hooks/use-nav-items'
 import { useAuthStore } from '@/store/auth-store'
 import { useNavDots } from '@/hooks/use-nav-dots'
 import { cn } from '@/lib/utils'
@@ -13,10 +13,10 @@ export function MobileBottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const [drawerOpen, setDrawerOpen] = useState(false)
   const hasDot = useNavDots()
+  const { items: allItems, primary: primaryItems } = useNavItems()
 
   if (!user) return null
-  const allItems = navForRole(user.role)
-  const primary = allItems.filter((i) => i.mobilePrimary).slice(0, 4)
+  const primary = primaryItems.slice(0, 4)
   const hasMore = allItems.length > primary.length
   const moreHasDot = allItems.some((i) => !primary.includes(i) && hasDot(i.to))
 

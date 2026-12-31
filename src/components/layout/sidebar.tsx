@@ -1,11 +1,12 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
 import { LogOut } from 'lucide-react'
-import { navForRole } from '@/lib/nav-config'
-import { APP_NAME, APP_SUBTITLE, ROLE_LABELS } from '@/lib/constants'
+import { APP_NAME, APP_SUBTITLE } from '@/lib/constants'
+import { useNavItems, useRoleLabel } from '@/hooks/use-nav-items'
 import { useAuthStore } from '@/store/auth-store'
 import { useLogout } from '@/hooks/use-auth'
 import { useNavDots } from '@/hooks/use-nav-dots'
+import { useApprovalsInboxCount } from '@/hooks/queries/use-people'
 import { Avatar } from '@/components/ui/avatar'
 import { BrandMark } from '@/components/ui/brand-logo'
 import { cn } from '@/lib/utils'
@@ -16,9 +17,12 @@ export function Sidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const logout = useLogout()
   const hasDot = useNavDots()
+  const { items } = useNavItems()
+  const roleLabel = useRoleLabel()
+  const showsApprovals = items.some((i) => i.to === '/approvals')
+  const { data: approvalsWaiting = 0 } = useApprovalsInboxCount(showsApprovals)
 
   if (!user) return null
-  const items = navForRole(user.role)
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-[16.5rem] shrink-0 flex-col border-r border-slate-200 bg-surface lg:flex">
@@ -54,8 +58,14 @@ export function Sidebar() {
                   )}
                   <item.icon className={cn('relative size-[18px]', active ? 'text-brand-600' : 'text-slate-400')} />
                   <span className="relative">{item.label}</span>
-                  {/* Opening the page itself clears the dot. */}
-                  {hasDot(item.to) && pathname !== item.to && <NavDot className="relative ml-auto" />}
+                  {item.to === '/approvals' && approvalsWaiting > 0 ? (
+                    <span className="relative ml-auto rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                      {approvalsWaiting}
+                    </span>
+                  ) : (
+                    /* Opening the page itself clears the dot. */
+                    hasDot(item.to) && pathname !== item.to && <NavDot className="relative ml-auto" />
+                  )}
                 </Link>
               </li>
             )
@@ -70,7 +80,10 @@ export function Sidebar() {
             <p className="truncate text-sm font-semibold text-slate-900">
               {user.firstName} {user.lastName}
             </p>
-            <p className="truncate text-xs text-slate-500">{ROLE_LABELS[user.role]}</p>
+            <p className="truncate text-xs text-slate-500">
+              {roleLabel.label}
+              {roleLabel.isSystemAdmin && <span className="ml-1 font-medium text-brand-700">· System admin</span>}
+            </p>
           </div>
           <button
             onClick={() => logout.mutate()}

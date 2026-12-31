@@ -1,4 +1,5 @@
 import { apiClient, postFile } from '@/lib/api-client'
+import type { LeadCollaborator } from '@/types/access'
 import type {
   BookingStatus,
   BulkAssignLeadsResult,
@@ -132,6 +133,13 @@ export const leadsApi = {
     apiClient.get<Lead[]>('/leads', { params: query }).then((r) => r.data),
 
   get: (id: string) => apiClient.get<LeadWithActivity>(`/leads/${id}`).then((r) => r.data),
+
+  /** People helping on a lead from outside its owner's team (no conversion credit). */
+  collaborators: (id: string) => apiClient.get<LeadCollaborator[]>(`/leads/${id}/collaborators`).then((r) => r.data),
+  addCollaborator: (id: string, payload: { userId: string; note?: string }) =>
+    apiClient.post<LeadCollaborator[]>(`/leads/${id}/collaborators`, payload).then((r) => r.data),
+  removeCollaborator: (id: string, userId: string) =>
+    apiClient.delete<LeadCollaborator[]>(`/leads/${id}/collaborators/${userId}`).then((r) => r.data),
 
   /** "Assigned by me": leads the caller handed to someone else, newest handover first. */
   handedOver: () => apiClient.get<HandedOverLead[]>('/leads/handed-over').then((r) => r.data),

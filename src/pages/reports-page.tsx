@@ -14,8 +14,8 @@ import { TeamPerformanceReport } from '@/components/reports/team-performance-rep
 import { useEmployeeSummary, useTeamSummary } from '@/hooks/queries/use-employees'
 import { useUsers } from '@/hooks/queries/use-users'
 import { useAuthStore } from '@/store/auth-store'
-import { ASSIGNER_ROLES } from '@/lib/constants'
-import { UserRole, type TeamSummaryItem } from '@/types'
+import { useAccess } from '@/hooks/use-access'
+import type { TeamSummaryItem } from '@/types'
 import { formatRoleLabel } from '@/lib/utils'
 
 const REPORT_TABS = [
@@ -26,10 +26,12 @@ const REPORT_TABS = [
 
 export function ReportsPage() {
   const user = useAuthStore((s) => s.user)
+  const { can, orgWide } = useAccess()
   const [tab, setTab] = useState<(typeof REPORT_TABS)[number]['value']>('PIPELINE')
   if (!user) return null
 
-  const canSeeTeamPerformance = ASSIGNER_ROLES.includes(user.role)
+  // Anyone with a team sees how it performs; the MD / system admin the whole organization.
+  const canSeeTeamPerformance = can('team.view')
   const tabs = REPORT_TABS.filter((t) => t.value !== 'TEAM_PERFORMANCE' || canSeeTeamPerformance)
 
   return (
@@ -44,10 +46,10 @@ export function ReportsPage() {
         <EmployeeActivityReport />
       ) : tab === 'TEAM_PERFORMANCE' && canSeeTeamPerformance ? (
         <TeamPerformanceReport />
-      ) : user.role === UserRole.MANAGER ? (
-        <ManagerReports />
-      ) : user.role === UserRole.SUPER_ADMIN || user.role === UserRole.ADMIN ? (
+      ) : orgWide ? (
         <PrivilegedReports />
+      ) : canSeeTeamPerformance ? (
+        <ManagerReports />
       ) : (
         <SelfReport userId={user.id} />
       )}
@@ -113,7 +115,7 @@ function PrivilegedReports() {
   const { data: users } = useUsers()
   const [selected, setSelected] = useState('')
   const { data: summary, isLoading } = useEmployeeSummary(selected || undefined)
-  const staff = (users ?? []).filter((u) => u.role !== 'SUPER_ADMIN' && u.role !== 'ADMIN')
+  const staff = (users ?? []).filter((u) => u.role !== 'SUPER_ADMIN')
 
   return (
     <Card>

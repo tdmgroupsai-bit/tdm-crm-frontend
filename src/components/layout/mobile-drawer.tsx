@@ -2,8 +2,8 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from '@tanstack/react-router'
 import { LogOut, X } from 'lucide-react'
-import { navForRole } from '@/lib/nav-config'
-import { APP_NAME, ROLE_LABELS } from '@/lib/constants'
+import { APP_NAME } from '@/lib/constants'
+import { useNavItems, useRoleLabel } from '@/hooks/use-nav-items'
 import { useAuthStore } from '@/store/auth-store'
 import { useLogout } from '@/hooks/use-auth'
 import { useNavDots } from '@/hooks/use-nav-dots'
@@ -15,8 +15,9 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
   const user = useAuthStore((s) => s.user)
   const logout = useLogout()
   const hasDot = useNavDots()
+  const { items } = useNavItems()
+  const roleLabel = useRoleLabel()
   if (!user) return null
-  const items = navForRole(user.role)
 
   return createPortal(
     <AnimatePresence>
@@ -54,7 +55,8 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
                 <p className="truncate text-sm font-semibold text-slate-900">
                   {user.firstName} {user.lastName}
                 </p>
-                <p className="truncate text-xs text-slate-500">{ROLE_LABELS[user.role]}</p>
+                <p className="truncate text-xs text-slate-500">{roleLabel.label}
+                  {roleLabel.isSystemAdmin && <span className="ml-1 font-medium text-brand-700">· System admin</span>}</p>
               </div>
             </div>
 

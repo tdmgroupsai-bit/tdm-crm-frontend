@@ -14,10 +14,10 @@ import { WhatsAppMark } from '@/components/integrations/whatsapp-mark'
 import { useWhatsAppInbox } from '@/hooks/queries/use-whatsapp-chat'
 import type { WhatsAppInboxItem } from '@/api/whatsapp-chat.api'
 import { useWhatsAppIntegration } from '@/hooks/queries/use-whatsapp-integration'
-import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { APP_NAME } from '@/lib/constants'
 import { waListTime, whatsappDisplayName } from '@/lib/whatsapp-format'
-import { UserRole } from '@/types'
+import { useAuthStore } from '@/store/auth-store'
 import { cn, formatEnumLabel } from '@/lib/utils'
 
 type ChatFilter = 'all' | 'unread'
@@ -40,7 +40,8 @@ function matchesSearch(item: WhatsAppInboxItem, search: string) {
 
 export function WhatsAppInboxPage() {
   const user = useAuthStore((s) => s.user)
-  const canEdit = user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN
+  // Connecting and configuring channels is for those who manage the company's settings.
+  const canEdit = useAccess().can('settings.manage')
 
   const { data: integration, isLoading: integrationLoading } = useWhatsAppIntegration()
   const { data: inbox, isLoading: inboxLoading, isError: inboxError, refetch, isFetching } = useWhatsAppInbox()

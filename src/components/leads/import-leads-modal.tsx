@@ -14,6 +14,7 @@ import { useAssignablePeople } from '@/hooks/queries/use-assignable-people'
 import { useImportLeads, useLeadImport, usePreviewLeadImport } from '@/hooks/queries/use-leads'
 import { usePeerManagers } from '@/hooks/queries/use-team'
 import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { extractErrorMessage } from '@/lib/api-client'
 import { downloadBlob } from '@/lib/export-csv'
 import { uploadSharedWithLabel } from '@/lib/lead-channel'
@@ -21,7 +22,6 @@ import { cn } from '@/lib/utils'
 import {
   LeadImportAllocationMode,
   LeadImportStatus,
-  UserRole,
   type LeadImportAllocation,
   type LeadImportBatch,
   type LeadImportIssue,
@@ -55,7 +55,8 @@ const emptyShare = (): Share => ({ key: ++shareKey, userId: '', count: '' })
  */
 export function ImportLeadsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const user = useAuthStore((s) => s.user)
-  const isManager = user?.role === UserRole.MANAGER
+  // Not acting on the whole organization: the uploader shares within their own team.
+  const isManager = !useAccess().orgWide
   const [file, setFile] = useState<File | null>(null)
   const [scope, setScope] = useState<Scope>(isManager ? 'managers' : 'everyone')
   const [managerIds, setManagerIds] = useState<string[]>([])

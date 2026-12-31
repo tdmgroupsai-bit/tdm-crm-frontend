@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import type { WorkReportCounts } from '@/lib/work-report'
+import type { LeadCollaborator } from './access'
 
 export const UserRole = {
   SUPER_ADMIN: 'SUPER_ADMIN',
@@ -589,6 +590,8 @@ export interface Lead {
     email: string
     role: string
     managerId: string | null
+    /** The assignee's designation (absent on older API responses). */
+    designation?: { code: string; name: string } | null
   } | null
   referredByName: string | null
   referredByEmail: string | null
@@ -772,6 +775,10 @@ export interface LeadWithActivity extends Lead {
   _count: { whatsappMessages: number }
   /** The Click-to-WhatsApp ad the lead's first message came from, if any. `projectId` null = the ad isn't linked yet. */
   adSource: { id: string; adId: string; headline: string | null; sourceUrl: string | null; projectId: string | null } | null
+  /** People from outside the owner's team helping on this lead — no conversion credit. */
+  collaborators?: LeadCollaborator[]
+  /** The viewer (an SRM / RM) may ask their RSH to take this lead over from someone in their team. */
+  canRequestTakeover?: boolean
 }
 
 /** GET /whatsapp/ad-sources — one Click-to-WhatsApp ad that has sent the organization a lead. */
@@ -898,6 +905,10 @@ export interface LeaveRequest {
   createdAt: string
   updatedAt: string
   user?: { id: string; firstName: string; lastName: string; role: UserRole }
+  /** Team list only: who the request is routed to (direct manager, or the next active senior). */
+  approver?: { id: string; firstName: string; lastName: string } | null
+  /** Team list only: whether the signed-in person may approve or reject it. */
+  canReview?: boolean
 }
 
 /** UPCOMING: not started. COMPLETED: reached. NOT_COMPLETED: over, not reached. IN_PROGRESS: running. */
