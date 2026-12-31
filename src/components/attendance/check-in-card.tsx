@@ -10,6 +10,7 @@ import { CheckOutModal } from './check-out-modal'
 import { WorkReport } from './work-report'
 import { useCheckIn, useTodayAttendance } from '@/hooks/queries/use-attendance'
 import { ATTENDANCE_STATUS_COLORS, ATTENDANCE_STATUS_LABELS } from '@/lib/constants'
+import { getCurrentLocation } from '@/lib/geo'
 import { AttendanceStatus } from '@/types'
 
 const DAY_TYPES: { value: string; label: string }[] = [
@@ -24,6 +25,17 @@ export function CheckInCard({ showAttendanceLink = false }: { showAttendanceLink
   const checkIn = useCheckIn()
   const [dayType, setDayType] = useState<string>(AttendanceStatus.PRESENT)
   const [checkOutOpen, setCheckOutOpen] = useState(false)
+  const [locating, setLocating] = useState(false)
+
+  async function handleCheckIn() {
+    setLocating(true)
+    const loc = await getCurrentLocation()
+    setLocating(false)
+    checkIn.mutate({
+      dayType: dayType as 'PRESENT' | 'HALF_DAY' | 'ON_SITE_VISIT',
+      ...(loc && { lat: loc.lat, lng: loc.lng, accuracy: loc.accuracy }),
+    })
+  }
 
   return (
     <Card>
@@ -90,16 +102,14 @@ export function CheckInCard({ showAttendanceLink = false }: { showAttendanceLink
                   </option>
                 ))}
               </Select>
-              <Button
-                loading={checkIn.isPending}
-                onClick={() => checkIn.mutate({ dayType: dayType as 'PRESENT' | 'HALF_DAY' | 'ON_SITE_VISIT' })}
-              >
+              <Button loading={checkIn.isPending || locating} onClick={handleCheckIn}>
                 <MapPinned className="size-4" />
-                Check In
+                {locating ? 'Getting location…' : 'Check In'}
               </Button>
             </div>
             <p className="text-xs text-slate-400">
-              Not checked in by end of day counts as{' '}
+              Your location is shared with your manager at check-in and about every 20 minutes while you stay checked
+              in and the app is open. Not checked in by end of day counts as{' '}
               <span className={`rounded px-1 py-0.5 font-medium ${ATTENDANCE_STATUS_COLORS.ABSENT}`}>Absent</span>.
             </p>
           </div>
