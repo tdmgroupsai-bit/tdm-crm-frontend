@@ -8,6 +8,7 @@ import { TeamTargetsTable } from '@/components/targets/team-targets-table'
 import { TargetStatusPanel } from '@/components/targets/target-status-panel'
 import { currentPeriod, formatPeriod, shiftPeriod, type TargetPeriod } from '@/components/targets/target-utils'
 import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { UserRole } from '@/types'
 
 type TeamTab = 'status' | 'set'
@@ -17,8 +18,10 @@ export function TargetsPage() {
   const [period, setPeriod] = useState<TargetPeriod>(currentPeriod)
   const [teamTab, setTeamTab] = useState<TeamTab>('status')
 
-  const isAdmin = user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN
-  const setsTargets = isAdmin || user?.role === UserRole.MANAGER
+  const { can, orgWide } = useAccess()
+  // The MD / system admin set targets across the whole organization; others for their own team.
+  const isAdmin = orgWide
+  const setsTargets = can('targets.set')
   const now = currentPeriod()
   const isCurrent = period.year === now.year && period.month === now.month
 
@@ -52,8 +55,8 @@ export function TargetsPage() {
       />
 
       <div className="flex flex-col gap-6">
-        {/* Admins set targets rather than carry one. */}
-        {!isAdmin && <TargetProgressCard period={period} />}
+        {/* Everyone in the organization sees their own targets; the Super Admin carries none. */}
+        {user?.role !== UserRole.SUPER_ADMIN && <TargetProgressCard period={period} />}
         {setsTargets && (
           <div className="flex flex-col gap-4">
             <Tabs

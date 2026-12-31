@@ -10,10 +10,10 @@ import { Select } from '@/components/ui/select'
 import { MultiSelect } from '@/components/ui/multi-select'
 import { Button } from '@/components/ui/button'
 import { useCreateLead } from '@/hooks/queries/use-leads'
-import { useUsers } from '@/hooks/queries/use-users'
+import { useAssignablePeople } from '@/hooks/queries/use-assignable-people'
+import { useAccess } from '@/hooks/use-access'
 import { useProjects } from '@/hooks/queries/use-projects'
 import { useAuthStore } from '@/store/auth-store'
-import { ASSIGNER_ROLES, STAFF_ROLES } from '@/lib/constants'
 import { splitPhoneList } from '@/lib/utils'
 
 const schema = z.object({
@@ -42,8 +42,9 @@ type FormValues = z.infer<typeof schema>
 
 export function LeadFormModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const currentUser = useAuthStore((s) => s.user)
-  const canAssign = currentUser && ASSIGNER_ROLES.includes(currentUser.role)
-  const { data: users } = useUsers(!!canAssign)
+  const canAssign = useAccess().can('leads.reassign')
+  // Myself and my team, by designation (the whole org for the MD / system admin).
+  const { groups } = useAssignablePeople(open && canAssign)
   const create = useCreateLead()
   const navigate = useNavigate()
   const [showReference, setShowReference] = useState(false)
@@ -104,7 +105,6 @@ export function LeadFormModal({ open, onClose }: { open: boolean; onClose: () =>
     )
   }
 
-  const candidates = (users ?? []).filter((u) => STAFF_ROLES.includes(u.role) && u.isActive)
 
   return (
     <Modal open={open} onClose={onClose} title="Add lead" subtitle="Capture a walk-in or manually sourced lead" size="sm">
@@ -148,18 +148,26 @@ export function LeadFormModal({ open, onClose }: { open: boolean; onClose: () =>
         {currentUser && (
           <Field
             label="Assign to"
-            hint={canAssign ? 'Auto-allocate gives it to the least-loaded agent' : 'Keep the lead yourself, or let it be auto-allocated'}
+            hint={canAssign ? 'Auto-allocate shares leads out in turn (round robin)' : 'Keep the lead yourself, or let it be auto-allocated'}
           >
             <Select {...register('assignedToId')}>
               <option value="">Auto-allocate</option>
               <option value={currentUser.id}>Assign to me</option>
-              {candidates
-                .filter((u) => u.id !== currentUser.id)
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.firstName} {u.lastName} ({u.role})
-                  </option>
-                ))}
+              {canAssign &&
+                groups.map((group) => {
+                  const others = group.candidates.filter((c) => c.id !== currentUser.id)
+                  return (
+                    others.length > 0 && (
+                      <optgroup key={group.label} label={group.label}>
+                        {others.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )
+                  )
+                })}
             </Select>
           </Field>
         )}

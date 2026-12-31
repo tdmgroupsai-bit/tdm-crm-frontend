@@ -8,12 +8,11 @@ import { TeamAttendanceTable } from '@/components/attendance/team-attendance-tab
 import { LeaveApprovalsList } from '@/components/attendance/leave-approvals-list'
 import { TodayActivityCard } from '@/components/activities/today-activity-card'
 import { TeamActivityList } from '@/components/activities/team-activity-list'
-import { useAuthStore } from '@/store/auth-store'
-import { UserRole } from '@/types'
+import { useAccess } from '@/hooks/use-access'
 
 export function AttendancePage() {
-  const user = useAuthStore((s) => s.user)
-  const isManager = user?.role === UserRole.MANAGER
+  // Anyone with a team also sees their team's attendance, activity and leave requests.
+  const isManager = useAccess().can('team.view')
   const [tab, setTab] = useState('mine')
 
   return (

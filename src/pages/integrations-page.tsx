@@ -11,10 +11,10 @@ import { WhatsAppMark } from '@/components/integrations/whatsapp-mark'
 import { WhatsAppIntegrationModal } from '@/components/integrations/whatsapp-integration-modal'
 import { usePlatformIntegrations } from '@/hooks/queries/use-platform-integrations'
 import { useWhatsAppIntegration } from '@/hooks/queries/use-whatsapp-integration'
-import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { PLATFORM_CATALOG, type PlatformMeta } from '@/lib/platform-catalog'
 import { formatDateTime } from '@/lib/utils'
-import { UserRole, type LeadSource, type PlatformIntegration, type WhatsAppIntegration } from '@/types'
+import { type LeadSource, type PlatformIntegration, type WhatsAppIntegration } from '@/types'
 
 const WHATSAPP_STATUS_BADGE: Record<string, { label: string; variant: 'success' | 'warning' | 'danger' | 'neutral' }> = {
   PENDING: { label: 'Pending verification', variant: 'warning' },
@@ -30,8 +30,8 @@ type DialogState =
   | { type: 'whatsapp' }
 
 export function IntegrationsPage() {
-  const user = useAuthStore((s) => s.user)
-  const canEdit = user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN
+  // Connecting and configuring channels is for those who manage the company's settings.
+  const canEdit = useAccess().can('settings.manage')
   const { data: integrations, isLoading } = usePlatformIntegrations()
   const { data: whatsappData, isLoading: whatsappLoading } = useWhatsAppIntegration()
   const whatsapp = whatsappData ?? undefined

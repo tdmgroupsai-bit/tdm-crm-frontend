@@ -17,6 +17,7 @@ import { useFollowUpLeads } from '@/hooks/queries/use-follow-ups'
 import { useProjects } from '@/hooks/queries/use-projects'
 import { useUsers } from '@/hooks/queries/use-users'
 import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { LEAD_PROGRESS_STAGE_LABELS, LEAD_TEMPERATURE_COLORS, LEAD_TEMPERATURE_LABELS } from '@/lib/constants'
 import { cn, formatDate, formatDateTime, formatLeadNumber } from '@/lib/utils'
 import type { FollowUpFilters, FollowUpLead, FollowUpSelection, FollowUpSortField } from '@/api/follow-ups.api'
@@ -49,10 +50,12 @@ function useDebounced<T>(value: T, ms: number): T {
 
 export function FollowUpsPage() {
   const currentUser = useAuthStore((s) => s.user)
-  const canFilterByPerson = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.MANAGER
+  const { can } = useAccess()
+  // Anyone with a team can narrow the list to one person in it.
+  const canFilterByPerson = can('team.view')
 
-  // Templates speak for the whole company — only Admins write and submit them.
-  const isAdmin = currentUser?.role === UserRole.ADMIN
+  // Templates speak for the whole company — only those who manage its settings write and submit them.
+  const isAdmin = can('settings.manage')
   const [tab, setTab] = useState<'send' | 'history' | 'templates'>('send')
   const [openBroadcastId, setOpenBroadcastId] = useState<string | null>(null)
 
@@ -82,7 +85,7 @@ export function FollowUpsPage() {
   const { data: users = [] } = useUsers(canFilterByPerson)
   const people = useMemo(() => {
     const list = users
-      .filter((u) => u.isActive && u.role !== UserRole.SUPER_ADMIN && u.role !== UserRole.ADMIN)
+      .filter((u) => u.isActive && u.role !== UserRole.SUPER_ADMIN)
       .map((u) => ({ id: u.id, label: `${u.firstName} ${u.lastName}` }))
     if (currentUser && !list.some((p) => p.id === currentUser.id)) {
       list.unshift({ id: currentUser.id, label: `${currentUser.firstName} ${currentUser.lastName} (me)` })

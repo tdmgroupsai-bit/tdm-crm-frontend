@@ -29,17 +29,16 @@ import { LeadDateRangeFilter } from '@/components/leads/lead-date-range-filter'
 import { useHandedOverLeads, useLeads, useMarkLeadsSeenWhileOpen } from '@/hooks/queries/use-leads'
 import { leadProjects, matchesLeadLocation, matchesLeadProject } from '@/lib/lead-view'
 import { useAuthStore } from '@/store/auth-store'
-import { ASSIGNER_ROLES } from '@/lib/constants'
+import { useAccess } from '@/hooks/use-access'
 import {
   canEditLeadRecord,
-  canManageLeadRecord,
   LEAD_CHANNEL_LABELS,
   lostLeadsLast,
   matchesLeadDateRange,
   matchesLeadStatusFilter,
   parseLeadStatusFilter,
 } from '@/lib/lead-channel'
-import { LeadIntakeChannel, LeadSource, UserRole, type Lead } from '@/types'
+import { LeadIntakeChannel, LeadSource, type Lead } from '@/types'
 import type { LeadsSearch } from '@/router'
 import { formatDate, formatDateTime, formatEnumLabel, formatLeadNumber, formatLeadPhones } from '@/lib/utils'
 
@@ -80,11 +79,13 @@ export function LeadsPage() {
   // Viewing the list is what "seeing" new leads means — clears the nav dot.
   useMarkLeadsSeenWhileOpen()
 
-  const canAssign = currentUser && ASSIGNER_ROLES.includes(currentUser.role)
-  // Managers upload too — like Admins, they choose who the sheet is shared with.
-  const canImport = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.MANAGER
-  // Managers see their own and their team's leads; hot leads are assigned to them personally.
-  const isManager = currentUser?.role === UserRole.MANAGER
+  const { can, orgWide } = useAccess()
+  const canAssign = can('leads.reassign')
+  // Whoever uploads chooses who in their team the sheet is shared with.
+  const canImport = can('leads.import')
+  const canDelete = can('leads.delete')
+  // Heads of a team see their own and their team's leads; the MD / system admin see everything.
+  const isManager = !orgWide && can('team.view')
 
   // "Assigned by me" — leads the user handed to someone else — is for those who assign leads.
   const showHanded = !!canAssign && search.view === 'handed'
@@ -209,7 +210,7 @@ export function LeadsPage() {
     },
     { key: 'received', header: 'Received', render: (l) => <span className="text-slate-400">{formatDateTime(l.createdAt)}</span> },
     // Everyone gets Edit on the leads they hold; Assign and Delete stay with Managers and Admins.
-    ...(canAssign || allLeads.some((l) => canEditLeadRecord(currentUser, l))
+    ...(canAssign || allLeads.some((l) => canEditLeadRecord(l))
       ? [
           {
             key: 'actions',
@@ -218,7 +219,7 @@ export function LeadsPage() {
             className: canAssign ? 'w-28' : 'w-12',
             render: (l: Lead) => {
               if (l.viewOnly) return null
-              const canManage = canManageLeadRecord(currentUser, l)
+              const canManage = canDelete
               return (
                 <div className="flex items-center gap-1">
                   {canAssign && (
@@ -234,7 +235,7 @@ export function LeadsPage() {
                       <UserPlus className="size-4" />
                     </Button>
                   )}
-                  {canEditLeadRecord(currentUser, l) && (
+                  {canEditLeadRecord(l) && (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -310,7 +311,7 @@ export function LeadsPage() {
               <Button
                 variant={selecting ? 'ghost' : 'secondary'}
                 onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
-                title="Select several leads to assign or delete them together"
+                title={canDelete ? 'Select several leads to assign or delete them together' : 'Select several leads to assign them together'}
               >
                 {selecting ? <X className="size-4" /> : <ListChecks className="size-4" />}
                 {selecting ? 'Cancel selection' : 'Select'}
@@ -442,7 +443,7 @@ export function LeadsPage() {
           onLocationChange={(v) => changeFilter({ location: v || undefined })}
         />
 
-        {selectedSheet && canImport && sheetLeadCount > 0 && (
+        {selectedSheet && canDelete && sheetLeadCount > 0 && (
           <div className="flex flex-col gap-2 border-b border-slate-100 bg-violet-50/60 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="text-violet-900">
               <FileSpreadsheet className="mr-1.5 inline size-4 text-violet-500" />
@@ -484,10 +485,12 @@ export function LeadsPage() {
                 <UserPlus className="size-4" />
                 Assign
               </Button>
-              <Button size="sm" variant="danger" disabled={selectedIds.size === 0} onClick={() => setBulkDeleteOpen(true)}>
-                <Trash2 className="size-4" />
-                Delete
-              </Button>
+              {canDelete && (
+                <Button size="sm" variant="danger" disabled={selectedIds.size === 0} onClick={() => setBulkDeleteOpen(true)}>
+                  <Trash2 className="size-4" />
+                  Delete
+                </Button>
+              )}
               {selectedIds.size > 0 && (
                 <Button size="sm" variant="ghost" onClick={clearSelection}>
                   Clear

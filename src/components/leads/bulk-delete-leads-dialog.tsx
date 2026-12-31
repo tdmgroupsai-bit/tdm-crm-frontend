@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useBulkDeleteLeads, useDeleteImportLeads } from '@/hooks/queries/use-leads'
-import { useAuthStore } from '@/store/auth-store'
-import { canManageLeadRecord } from '@/lib/lead-channel'
-import { UserRole, type Lead } from '@/types'
+import { useAccess } from '@/hooks/use-access'
+import type { Lead } from '@/types'
 
 /** Every lead from one uploaded sheet — `count` is how many of them the caller can see. */
 export interface SheetToDelete {
@@ -34,12 +33,13 @@ export function BulkDeleteLeadsDialog({
   onDeleted?: () => void
 }) {
   const [step, setStep] = useState<'warn' | 'confirm'>('warn')
-  const currentUser = useAuthStore((s) => s.user)
+  const { can, orgWide } = useAccess()
   const bulkDelete = useBulkDeleteLeads()
   const deleteSheet = useDeleteImportLeads()
-  const isManager = currentUser?.role === UserRole.MANAGER
+  // Not acting on the whole organization: a sheet's leads are only those in the viewer's team.
+  const isManager = !orgWide
 
-  const deletable = (leads ?? []).filter((l) => canManageLeadRecord(currentUser, l))
+  const deletable = can('leads.delete') ? (leads ?? []).filter((l) => !l.viewOnly) : []
   const notDeletable = (leads?.length ?? 0) - deletable.length
   const count = sheet ? sheet.count : deletable.length
 
@@ -49,7 +49,7 @@ export function BulkDeleteLeadsDialog({
         open
         onClose={onClose}
         title="Nothing you can delete"
-        description="None of the selected leads can be deleted by you — Managers can only delete leads that were added manually or uploaded from Excel in their own team. Ask an Admin to delete the others."
+        description="None of the selected leads can be deleted by you. Only the MD or a system admin can delete leads."
         confirmLabel="OK"
         onConfirm={onClose}
       />

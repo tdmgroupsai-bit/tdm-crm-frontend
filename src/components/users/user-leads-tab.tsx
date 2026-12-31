@@ -7,6 +7,7 @@ import { StatusPill } from '@/components/ui/badge'
 import { SpreadsheetTable, rowsForExport, type SheetColumn } from '@/components/ui/spreadsheet-table'
 import { LeadStatusBadge } from '@/components/leads/lead-status-badge'
 import { exportToCsv } from '@/lib/export-csv'
+import { useAccess } from '@/hooks/use-access'
 import { LEAD_PROGRESS_STAGE_LABELS, LEAD_TEMPERATURE_COLORS, LEAD_TEMPERATURE_LABELS } from '@/lib/constants'
 import { formatCurrency, formatDate, formatDateTime, formatEnumLabel, formatLeadNumber, formatLeadPhones } from '@/lib/utils'
 import { LeadStatus, type EmployeeOverview } from '@/types'
@@ -18,6 +19,7 @@ const STATUS_FILTERS = ['ALL', ...Object.values(LeadStatus)] as const
 /** Every lead currently assigned to one employee, Excel-style, with a status filter. */
 export function UserLeadsTab({ leads, fullName }: { leads: OverviewLead[]; fullName: string }) {
   const navigate = useNavigate()
+  const canExport = useAccess().can('leads.export')
   const [status, setStatus] = useState<(typeof STATUS_FILTERS)[number]>('ALL')
 
   const visible = useMemo(() => (status === 'ALL' ? leads : leads.filter((l) => l.status === status)), [leads, status])
@@ -67,14 +69,16 @@ export function UserLeadsTab({ leads, fullName }: { leads: OverviewLead[]; fullN
           active={status}
           onChange={(v) => setStatus(v as typeof status)}
         />
-        <Button
-          variant="secondary"
-          disabled={visible.length === 0}
-          onClick={() => exportToCsv(`leads-${fullName}`, columns.map((c) => c.header), rowsForExport(columns, visible))}
-        >
-          <Download className="size-4" />
-          Export CSV
-        </Button>
+        {canExport && (
+          <Button
+            variant="secondary"
+            disabled={visible.length === 0}
+            onClick={() => exportToCsv(`leads-${fullName}`, columns.map((c) => c.header), rowsForExport(columns, visible))}
+          >
+            <Download className="size-4" />
+            Export CSV
+          </Button>
+        )}
       </div>
 
       <SpreadsheetTable

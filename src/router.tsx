@@ -33,7 +33,11 @@ import { TodoPage } from '@/pages/todo-page'
 import { UnauthorizedPage } from '@/pages/unauthorized-page'
 import { PrivacyPolicyPage } from '@/pages/privacy-policy-page'
 import { NotFoundPage } from '@/pages/not-found-page'
-import { ASSIGNER_ROLES, EMPLOYEE_MODULE_ROLES, ORG_MEMBER_ROLES, ORG_OVERSIGHT_ROLES, TARGETS_PAGE_ROLES } from '@/lib/constants'
+import { ApprovalsPage } from '@/pages/approvals-page'
+import { queryClient } from '@/lib/query-client'
+import { peopleApi } from '@/api/people.api'
+import { ACCESS_QUERY_KEY } from '@/hooks/use-access'
+import type { Me, Permission } from '@/types/access'
 
 function requireAuth() {
   if (!useAuthStore.getState().isAuthenticated()) {
@@ -54,6 +58,50 @@ function requireRole(roles: UserRole[]) {
       throw redirect({ to: '/unauthorized' })
     }
   }
+}
+
+/**
+ * The signed-in member's designation and permissions (GET /people/me, shared
+ * with useAccess()'s cache). Null for the Super Admin, who has no
+ * organization access profile.
+ */
+async function loadMe(): Promise<Me | null> {
+  const user = useAuthStore.getState().user
+  if (!user) throw redirect({ to: '/login' })
+  if (user.role === UserRole.SUPER_ADMIN) return null
+  try {
+    return await queryClient.ensureQueryData({ queryKey: ACCESS_QUERY_KEY, queryFn: peopleApi.me })
+  } catch {
+    throw redirect({ to: '/unauthorized' })
+  }
+}
+
+/** An organization member (not the platform Super Admin). */
+async function requireMember() {
+  if (!(await loadMe())) throw redirect({ to: '/unauthorized' })
+}
+
+/** An organization member holding at least one of these permissions. */
+function requireMemberWith(...permissions: Permission[]) {
+  return async () => {
+    const me = await loadMe()
+    if (!me || !permissions.some((p) => me.permissions.includes(p))) throw redirect({ to: '/unauthorized' })
+  }
+}
+
+/** The Super Admin, or a member holding at least one of these permissions. */
+function requireSuperAdminOr(...permissions: Permission[]) {
+  return async () => {
+    const me = await loadMe()
+    if (me === null) return
+    if (!permissions.some((p) => me.permissions.includes(p))) throw redirect({ to: '/unauthorized' })
+  }
+}
+
+/** The Super Admin, or a member acting on the whole organization (MD / system admin). */
+async function requireOrgWide() {
+  const me = await loadMe()
+  if (me !== null && !me.orgWide) throw redirect({ to: '/unauthorized' })
 }
 
 export const rootRoute = createRootRoute({ component: RootLayout })
@@ -137,37 +185,41 @@ const managersRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/managers',
   component: ManagersPage,
-  beforeLoad: requireRole([UserRole.ADMIN]),
+  // Replaced by the Team page (org chart), which adds people at any designation.
+  beforeLoad: () => {
+    throw redirect({ to: '/team' })
+  },
 })
 
 const projectsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/projects',
   component: ProjectsPage,
-  beforeLoad: requireRole(ORG_MEMBER_ROLES),
+  beforeLoad: requireMember,
 })
 
 const teamRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/team',
   component: TeamPage,
-  beforeLoad: requireRole([UserRole.MANAGER]),
+  beforeLoad: requireMemberWith('team.view'),
 })
 
 const usersRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/users',
   component: UsersPage,
-  beforeLoad: requireRole([UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER]),
+  // Super Admin: platform users. Org members: the MD / system admin's archive of deleted accounts.
+  beforeLoad: requireOrgWide,
 })
 
-// Access is re-checked server-side: Admins see anyone in their org, Managers
-// only their own direct reports.
+// Access is re-checked server-side: the MD / system admin see anyone in the
+// org, everyone else only people in their own team.
 const userDetailRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/users/$userId',
   component: UserDetailPage,
-  beforeLoad: requireRole([UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER]),
+  beforeLoad: requireSuperAdminOr('team.view'),
 })
 
 /** The Leads list's page and filters live in the URL, so coming back from a lead lands where you left. */
@@ -227,21 +279,21 @@ const leadSheetRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/lead-sheet',
   component: LeadSheetPage,
-  beforeLoad: requireRole(ASSIGNER_ROLES),
+  beforeLoad: requireSuperAdminOr('leads.reassign'),
 })
 
 const lostLeadsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/lost-leads',
   component: LostLeadsPage,
-  beforeLoad: requireRole(ASSIGNER_ROLES),
+  beforeLoad: requireSuperAdminOr('leads.reassign'),
 })
 
 const leadUploadsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/lead-uploads',
   component: LeadUploadsPage,
-  beforeLoad: requireRole([UserRole.ADMIN]),
+  beforeLoad: requireMemberWith('leads.import'),
 })
 
 const whatsappInboxRoute = createRoute({
@@ -255,7 +307,7 @@ const whatsappDebugRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/admin/whatsapp-debug',
   component: WhatsAppDebugPage,
-  beforeLoad: requireRole([UserRole.ADMIN, UserRole.SUPER_ADMIN]),
+  beforeLoad: requireSuperAdminOr('settings.manage'),
 })
 
 // Which project each Click-to-WhatsApp ad advertises — decides where its leads go.
@@ -263,7 +315,7 @@ const whatsappAdsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/whatsapp-ads',
   component: WhatsAppAdsPage,
-  beforeLoad: requireRole([UserRole.ADMIN]),
+  beforeLoad: requireMemberWith('settings.manage'),
 })
 
 // Pick leads with filters and send them a WhatsApp template (with the brochure) in one go.
@@ -271,48 +323,57 @@ const followUpsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/follow-ups',
   component: FollowUpsPage,
-  beforeLoad: requireRole(ORG_MEMBER_ROLES),
+  beforeLoad: requireMember,
 })
 
 const reportsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/reports',
   component: ReportsPage,
+  beforeLoad: requireSuperAdminOr('reports.view'),
 })
 
 const integrationsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/integrations',
   component: IntegrationsPage,
-  beforeLoad: requireRole([UserRole.ADMIN, UserRole.MANAGER]),
+  beforeLoad: requireMemberWith('settings.manage'),
 })
 
 const attendanceRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/attendance',
   component: AttendancePage,
-  beforeLoad: requireRole(EMPLOYEE_MODULE_ROLES),
+  beforeLoad: requireMember,
 })
 
 const orgAttendanceRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/org-attendance',
   component: OrgAttendancePage,
-  beforeLoad: requireRole(ORG_OVERSIGHT_ROLES),
+  beforeLoad: requireOrgWide,
 })
 
 const targetsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/targets',
   component: TargetsPage,
-  beforeLoad: requireRole(TARGETS_PAGE_ROLES),
+  beforeLoad: requireMember,
 })
 
 const profileRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/profile',
   component: ProfilePage,
-  beforeLoad: requireRole(EMPLOYEE_MODULE_ROLES),
+  beforeLoad: requireMember,
+})
+
+// Designation changes and lead takeovers: waiting for me, raised by me, and (MD) all.
+const approvalsRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: '/approvals',
+  component: ApprovalsPage,
+  beforeLoad: requireMember,
 })
 
 const todoRoute = createRoute({
@@ -352,6 +413,7 @@ const routeTree = rootRoute.addChildren([
     targetsRoute,
     profileRoute,
     todoRoute,
+    approvalsRoute,
     unauthorizedRoute,
   ]),
 ])

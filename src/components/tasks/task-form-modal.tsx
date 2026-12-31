@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button'
 import { ReminderPicker } from './reminder-picker'
 import { useCreateTask, useUpdateTask } from '@/hooks/queries/use-tasks'
 import { useLeads } from '@/hooks/queries/use-leads'
-import { useUsers } from '@/hooks/queries/use-users'
+import { useAssignablePeople } from '@/hooks/queries/use-assignable-people'
+import { useAccess } from '@/hooks/use-access'
 import { useAuthStore } from '@/store/auth-store'
-import { ASSIGNER_ROLES, DEFAULT_REMINDER_OFFSETS, TASK_PRIORITY_LABELS, TASK_TYPE_LABELS } from '@/lib/constants'
+import { DEFAULT_REMINDER_OFFSETS, TASK_PRIORITY_LABELS, TASK_TYPE_LABELS } from '@/lib/constants'
 import { toDatetimeLocal } from '@/lib/utils'
 import { TaskPriority, TaskType, type Task } from '@/types'
 
@@ -35,8 +36,9 @@ export function TaskFormModal({
   const update = useUpdateTask()
   const { data: leads } = useLeads()
   const authUser = useAuthStore((s) => s.user)
-  const canAssign = !!authUser && ASSIGNER_ROLES.includes(authUser.role)
-  const { data: assignableUsers } = useUsers(canAssign)
+  // Anyone with a team hands tasks to the people in it.
+  const canAssign = useAccess().can('team.view')
+  const { groups } = useAssignablePeople(open && canAssign)
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -141,13 +143,20 @@ export function TaskFormModal({
           <Field label="Assign to" hint="Leave as yourself for a personal task">
             <Select value={assignedToId} onChange={(e) => setAssignedToId(e.target.value)}>
               <option value="">Myself</option>
-              {(assignableUsers ?? [])
-                .filter((u) => u.id !== authUser?.id)
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.firstName} {u.lastName}
-                  </option>
-                ))}
+              {groups.map((group) => {
+                const others = group.candidates.filter((c) => c.id !== authUser?.id)
+                return (
+                  others.length > 0 && (
+                    <optgroup key={group.label} label={group.label}>
+                      {others.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )
+                )
+              })}
             </Select>
           </Field>
         )}

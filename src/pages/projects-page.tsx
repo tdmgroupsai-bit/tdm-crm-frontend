@@ -13,10 +13,10 @@ import { AssignManagersModal } from '@/components/projects/assign-managers-modal
 import { ShareProjectModal } from '@/components/projects/share-project-modal'
 import { WhatsAppGlyph } from '@/components/integrations/whatsapp-mark'
 import { useDeleteProject, useProjects } from '@/hooks/queries/use-projects'
-import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { formatEnumLabel } from '@/lib/utils'
 import { formatProjectBudget, formatProjectPlotSizes, formatRate } from '@/lib/project-pricing'
-import { UserRole, type Project } from '@/types'
+import type { Project } from '@/types'
 
 type DialogState =
   | { type: 'none' }
@@ -31,8 +31,8 @@ export function ProjectsPage() {
   const [dialog, setDialog] = useState<DialogState>({ type: 'none' })
   const { data: projects, isLoading } = useProjects()
   const remove = useDeleteProject()
-  // Everyone in the organization can look projects up and share them; only Admins change them.
-  const isAdmin = useAuthStore((s) => s.user?.role === UserRole.ADMIN)
+  // Everyone in the organization can look projects up and share them; only those with projects.manage change them.
+  const isAdmin = useAccess().can('projects.manage')
 
   const close = () => setDialog({ type: 'none' })
 

@@ -358,3 +358,29 @@ export function useUpdateLeadFollowUp() {
     onError: (error) => toast.error('Could not save follow-up details', { description: extractErrorMessage(error) }),
   })
 }
+
+/** Add someone from outside the lead owner's team to help on it (no conversion credit). */
+export function useAddLeadCollaborator(leadId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: { userId: string; note?: string }) => leadsApi.addCollaborator(leadId, payload),
+    onSuccess: (list, payload) => {
+      const added = list.find((c) => c.userId === payload.userId)
+      toast.success(added ? `${added.name} added as a collaborator` : 'Collaborator added')
+      qc.invalidateQueries({ queryKey: queryKeys.leads.detail(leadId) })
+    },
+    onError: (error) => toast.error('Could not add the collaborator', { description: extractErrorMessage(error) }),
+  })
+}
+
+export function useRemoveLeadCollaborator(leadId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (userId: string) => leadsApi.removeCollaborator(leadId, userId),
+    onSuccess: () => {
+      toast.success('Collaborator removed')
+      qc.invalidateQueries({ queryKey: queryKeys.leads.detail(leadId) })
+    },
+    onError: (error) => toast.error('Could not remove the collaborator', { description: extractErrorMessage(error) }),
+  })
+}

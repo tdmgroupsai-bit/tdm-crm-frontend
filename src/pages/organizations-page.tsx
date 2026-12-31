@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Archive, Building2, Mail, Pencil, Play, Plus, Search, ShieldPlus, PauseCircle } from 'lucide-react'
+import { Archive, Building2, Mail, Pencil, Play, Plus, Search, ShieldCheck, ShieldPlus, PauseCircle } from 'lucide-react'
 import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { DataTable, type Column } from '@/components/ui/data-table'
@@ -12,6 +12,7 @@ import { OrgStatusBadge } from '@/components/leads/lead-status-badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { OrganizationFormModal } from '@/components/organizations/organization-form-modal'
 import { AddAdminModal } from '@/components/organizations/add-admin-modal'
+import { SystemAdminsModal } from '@/components/organizations/system-admins-modal'
 import {
   useArchiveOrganization,
   useOrganizations,
@@ -27,6 +28,7 @@ type DialogState =
   | { type: 'create' }
   | { type: 'edit'; org: Organization }
   | { type: 'add-admin'; org: Organization }
+  | { type: 'system-admins'; org: Organization }
   | { type: 'suspend'; org: Organization }
   | { type: 'reactivate'; org: Organization }
   | { type: 'archive'; org: Organization }
@@ -110,6 +112,11 @@ export function OrganizationsPage() {
               label: 'Add admin',
               icon: <ShieldPlus className="size-4" />,
               onClick: () => setDialog({ type: 'add-admin', org: o }),
+            },
+            {
+              label: 'System admins',
+              icon: <ShieldCheck className="size-4" />,
+              onClick: () => setDialog({ type: 'system-admins', org: o }),
             },
             o.status === 'SUSPENDED'
               ? {
@@ -200,6 +207,10 @@ export function OrganizationsPage() {
           organizationId={dialog.org.id}
           organizationName={dialog.org.name}
         />
+      )}
+
+      {dialog.type === 'system-admins' && (
+        <SystemAdminsModal organizationId={dialog.org.id} organizationName={dialog.org.name} onClose={close} />
       )}
 
       {dialog.type === 'suspend' && (

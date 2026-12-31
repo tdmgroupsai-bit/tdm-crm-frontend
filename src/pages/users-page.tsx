@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Play, Plus, Trash2, UserX, Users2 } from 'lucide-react'
+import { Network, Play, Plus, Trash2, UserX, Users2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/page-header'
 import { Card } from '@/components/ui/card'
 import { DataTable, type Column } from '@/components/ui/data-table'
 import { Button } from '@/components/ui/button'
+import { ButtonLink } from '@/components/ui/button-link'
 import { Badge } from '@/components/ui/badge'
 import { Avatar } from '@/components/ui/avatar'
 import { Tabs } from '@/components/ui/tabs'
@@ -14,6 +15,7 @@ import { UserFormModal } from '@/components/users/user-form-modal'
 import { DeleteUserDialog } from '@/components/users/delete-user-dialog'
 import { useDeactivateUser, useDeletedUsers, useReactivateUser, useUsers } from '@/hooks/queries/use-users'
 import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { CREATION_MATRIX } from '@/lib/constants'
 import { formatDate, formatRoleLabel } from '@/lib/utils'
 import { UserRole, type User } from '@/types'
@@ -33,12 +35,21 @@ const DELETABLE_ROLES: Partial<Record<UserRole, UserRole[]>> = {
   ADMIN: [UserRole.MANAGER, ...SALES_ROLES],
 }
 
+/**
+ * The Super Admin: the platform's user accounts. The MD / system admin: an
+ * archive of the organization's accounts, deleted ones included. People are
+ * added, moved and deactivated on the Team page (which also hands their leads
+ * on), so here an org member only deletes an account already deactivated.
+ */
+
 export function UsersPage() {
   const currentUser = useAuthStore((s) => s.user)
   const navigate = useNavigate()
   const [dialog, setDialog] = useState<DialogState>({ type: 'none' })
   const [view, setView] = useState<'current' | 'deleted'>('current')
-  const canManage = currentUser?.role === UserRole.SUPER_ADMIN || currentUser?.role === UserRole.ADMIN
+  const { orgWide } = useAccess()
+  const isSuperAdmin = currentUser?.role === UserRole.SUPER_ADMIN
+  const canManage = isSuperAdmin || orgWide
   const { data: users, isLoading } = useUsers()
   const { data: deletedUsers, isLoading: deletedLoading } = useDeletedUsers(canManage && view === 'deleted')
   const deactivate = useDeactivateUser()
@@ -46,7 +57,7 @@ export function UsersPage() {
 
   if (!currentUser) return null
   const close = () => setDialog({ type: 'none' })
-  const canCreate = CREATION_MATRIX[currentUser.role].length > 0
+  const canCreate = isSuperAdmin && CREATION_MATRIX[currentUser.role].length > 0
   const deletableRoles = DELETABLE_ROLES[currentUser.role] ?? []
   const showingDeleted = view === 'deleted'
 
@@ -67,7 +78,11 @@ export function UsersPage() {
       ),
     },
     { key: 'phone', header: 'Mobile', render: (u) => <span className="text-slate-500">{u.phone ?? '—'}</span> },
-    { key: 'role', header: 'Role', render: (u) => <Badge variant="brand">{formatRoleLabel(u.role)}</Badge> },
+    {
+      key: 'role',
+      header: isSuperAdmin ? 'Role' : 'Access',
+      render: (u) => <Badge variant="brand">{formatRoleLabel(u.role)}</Badge>,
+    },
     {
       key: 'status',
       header: 'Status',
@@ -94,6 +109,22 @@ export function UsersPage() {
             className: 'w-10',
             render: (u: User) => {
               const isSelf = u.id === currentUser.id
+              const canDelete = !isSelf && deletableRoles.includes(u.role) && (isSuperAdmin || !u.isActive)
+              if (!isSuperAdmin) {
+                return (
+                  <DropdownMenu
+                    actions={[
+                      {
+                        label: u.isActive ? 'Delete (deactivate on Team first)' : 'Delete',
+                        icon: <Trash2 className="size-4" />,
+                        danger: true,
+                        disabled: !canDelete,
+                        onClick: () => setDialog({ type: 'delete', user: u }),
+                      },
+                    ]}
+                  />
+                )
+              }
               return (
                 <DropdownMenu
                   actions={[
@@ -114,7 +145,7 @@ export function UsersPage() {
                       label: 'Delete',
                       icon: <Trash2 className="size-4" />,
                       danger: true,
-                      disabled: isSelf || !deletableRoles.includes(u.role),
+                      disabled: !canDelete,
                       onClick: () => setDialog({ type: 'delete', user: u }),
                     },
                   ]}
@@ -130,13 +161,22 @@ export function UsersPage() {
     <div>
       <PageHeader
         title="Users"
-        description="Everyone with access to your organization. Click a user for their attendance, leads and full details."
+        description={
+          isSuperAdmin
+            ? 'Everyone with access to the platform. Click a user for their attendance, leads and full details.'
+            : 'Every account in your organization, deleted ones included. Add, move and deactivate people on the Team page.'
+        }
         actions={
-          canCreate && (
+          canCreate ? (
             <Button onClick={() => setDialog({ type: 'create' })}>
               <Plus className="size-4" />
               New user
             </Button>
+          ) : (
+            <ButtonLink to="/team" variant="secondary">
+              <Network className="size-4" />
+              Open Team page
+            </ButtonLink>
           )
         }
       />
@@ -169,7 +209,7 @@ export function UsersPage() {
         />
       </Card>
 
-      <UserFormModal open={dialog.type === 'create'} onClose={close} actorRole={currentUser.role} />
+      {isSuperAdmin && <UserFormModal open={dialog.type === 'create'} onClose={close} actorRole={currentUser.role} />}
 
       {dialog.type === 'deactivate' && (
         <ConfirmDialog

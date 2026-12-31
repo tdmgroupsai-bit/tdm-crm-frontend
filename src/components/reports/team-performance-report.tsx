@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { SpreadsheetTable, rowsForExport, type SheetColumn } from '@/components/ui/spreadsheet-table'
 import { useTeamPerformance } from '@/hooks/queries/use-leads'
 import { exportToCsv } from '@/lib/export-csv'
+import { useAccess } from '@/hooks/use-access'
 import { formatCurrency } from '@/lib/utils'
 import type { TeamPerformanceRow } from '@/types'
 
@@ -29,6 +30,7 @@ const columns: SheetColumn<TeamPerformanceRow>[] = [
 
 export function TeamPerformanceReport() {
   const { data: rows = [], isLoading } = useTeamPerformance()
+  const canExport = useAccess().can('leads.export')
 
   const handleExport = () => {
     exportToCsv(`team-performance-${new Date().toISOString().slice(0, 10)}`, columns.map((c) => c.header), rowsForExport(columns, rows))
@@ -36,12 +38,14 @@ export function TeamPerformanceReport() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
-        <Button variant="secondary" onClick={handleExport} disabled={rows.length === 0}>
-          <Download className="size-4" />
-          Export CSV
-        </Button>
-      </div>
+      {canExport && (
+        <div className="flex justify-end">
+          <Button variant="secondary" onClick={handleExport} disabled={rows.length === 0}>
+            <Download className="size-4" />
+            Export CSV
+          </Button>
+        </div>
+      )}
 
       <SpreadsheetTable
         columns={columns}

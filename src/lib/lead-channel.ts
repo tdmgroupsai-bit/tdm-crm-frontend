@@ -5,7 +5,6 @@ import {
   LeadSource,
   LeadStatus,
   UserRole,
-  type AuthUser,
   type Lead,
   type LeadImportBatch,
 } from '@/types'
@@ -26,26 +25,13 @@ export function isManuallyAddedLead(lead: Pick<Lead, 'intakeChannel' | 'source'>
 }
 
 /**
- * Whether the user may delete this lead's record — mirrors the backend:
- * Admins any lead; Managers manually added / Excel-uploaded leads held by
- * them or their team.
+ * Whether the viewer may edit this lead's details: anyone who may work on it —
+ * it's held by them or someone in their team, or they collaborate on it. Leads
+ * they can only follow come back marked `viewOnly`. Deleting a lead is a
+ * separate permission (`leads.delete`, the MD / system admin).
  */
-export function canManageLeadRecord(
-  user: Pick<AuthUser, 'id' | 'role'> | null | undefined,
-  lead: Pick<Lead, 'intakeChannel' | 'source' | 'assignedToId' | 'assignedTo'>,
-): boolean {
-  if (!user) return false
-  if (user.role === UserRole.ADMIN || user.role === UserRole.SUPER_ADMIN) return true
-  if (user.role !== UserRole.MANAGER || !isManuallyAddedLead(lead)) return false
-  return lead.assignedToId === user.id || lead.assignedTo?.managerId === user.id
-}
-
-/** Whether the user may edit this lead's details: anyone who may delete it, plus whoever it's assigned to. */
-export function canEditLeadRecord(
-  user: Pick<AuthUser, 'id' | 'role'> | null | undefined,
-  lead: Pick<Lead, 'intakeChannel' | 'source' | 'assignedToId' | 'assignedTo'>,
-): boolean {
-  return !!user && (lead.assignedToId === user.id || canManageLeadRecord(user, lead))
+export function canEditLeadRecord(lead: Pick<Lead, 'viewOnly'>): boolean {
+  return !lead.viewOnly
 }
 
 /**

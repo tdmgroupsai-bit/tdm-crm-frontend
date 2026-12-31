@@ -15,9 +15,10 @@ import { leadsApi } from '@/api/leads.api'
 import { useLeadImport, useLeadImports } from '@/hooks/queries/use-leads'
 import { extractErrorMessage } from '@/lib/api-client'
 import { downloadBlob } from '@/lib/export-csv'
+import { useAccess } from '@/hooks/use-access'
 import { uploadSharedWithLabel } from '@/lib/lead-channel'
 import { formatDateTime, formatFileSize } from '@/lib/utils'
-import { LeadImportStatus, UserRole, type LeadImportBatch } from '@/types'
+import { LeadImportStatus, type LeadImportBatch } from '@/types'
 
 const PAGE_SIZE = 25
 
@@ -35,6 +36,10 @@ function StatusBadge({ status }: { status: LeadImportBatch['status'] }) {
  * the import went, and the original file to download.
  */
 export function LeadUploadsPage() {
+  const { can } = useAccess()
+  // The uploaded sheet is a copy of the leads, so it follows the export permission.
+  const canDownload = can('leads.export')
+  const canDeleteLeads = can('leads.delete')
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
@@ -79,10 +84,7 @@ export function LeadUploadsPage() {
       key: 'uploadedBy',
       header: 'Uploaded by',
       render: (b) => (
-        <div>
-          <p className="text-slate-700">{fullName(b.uploadedBy)}</p>
-          <p className="text-xs text-slate-400">{b.uploadedBy.role === UserRole.MANAGER ? 'Manager' : 'Admin'}</p>
-        </div>
+        <p className="text-slate-700">{fullName(b.uploadedBy)}</p>
       ),
     },
     {
@@ -115,7 +117,9 @@ export function LeadUploadsPage() {
         </span>
       ),
     },
-    {
+  ]
+  if (canDeleteLeads) {
+    columns.push({
       key: 'delete',
       header: '',
       headerClassName: 'w-10',
@@ -135,8 +139,10 @@ export function LeadUploadsPage() {
             <Trash2 className="size-4" />
           </Button>
         ) : null,
-    },
-    {
+    })
+  }
+  if (canDownload) {
+    columns.push({
       key: 'download',
       header: '',
       headerClassName: 'w-10',
@@ -160,8 +166,8 @@ export function LeadUploadsPage() {
             —
           </span>
         ),
-    },
-  ]
+    })
+  }
 
   const selected = data?.items.find((b) => b.id === selectedId) ?? null
 
@@ -169,7 +175,7 @@ export function LeadUploadsPage() {
     <div>
       <PageHeader
         title="Lead Uploads"
-        description="Every Excel sheet of leads uploaded by Admins and Managers — when, by whom, who it was shared with, and the original file."
+        description="Every Excel sheet of leads uploaded by you and your team — when, by whom, and who it was shared with."
       />
 
       <Card>
@@ -191,12 +197,12 @@ export function LeadUploadsPage() {
       <UploadDetailModal
         batch={selected}
         onClose={() => setSelectedId(null)}
-        onDownload={download}
-        downloading={!!selected && downloadingId === selected.id}
-        onDeleteLeads={(b) => {
+        onDownload={canDownload ? download : undefined}
+        onDeleteLeads={canDeleteLeads ? (b) => {
           setSelectedId(null)
           askDelete(b)
-        }}
+        } : undefined}
+        downloading={!!selected && downloadingId === selected.id}
       />
       {sheetToDelete && <BulkDeleteLeadsDialog sheet={sheetToDelete} onClose={() => setSheetToDelete(null)} />}
     </div>
@@ -212,9 +218,11 @@ function UploadDetailModal({
 }: {
   batch: LeadImportBatch | null
   onClose: () => void
-  onDownload: (batch: LeadImportBatch) => void
+  /** Absent when the viewer may not download leads. */
+  onDownload?: (batch: LeadImportBatch) => void
   downloading: boolean
-  onDeleteLeads: (batch: LeadImportBatch) => void
+  /** Absent when the viewer may not delete leads. */
+  onDeleteLeads?: (batch: LeadImportBatch) => void
 }) {
   // The list leaves out row-level issues; the single upload has them.
   const { data: full } = useLeadImport(batch?.id ?? null)
@@ -231,7 +239,7 @@ function UploadDetailModal({
             <div>
               <dt className="text-xs text-slate-400">Uploaded by</dt>
               <dd className="text-slate-700">
-                {fullName(batch.uploadedBy)} ({batch.uploadedBy.role === UserRole.MANAGER ? 'Manager' : 'Admin'})
+                {fullName(batch.uploadedBy)}
               </dd>
             </div>
             <div>
@@ -257,13 +265,13 @@ function UploadDetailModal({
             <Button variant="ghost" onClick={onClose}>
               Close
             </Button>
-            {batch.leadCount > 0 && batch.status !== LeadImportStatus.PROCESSING && (
+            {onDeleteLeads && batch.leadCount > 0 && batch.status !== LeadImportStatus.PROCESSING && (
               <Button variant="danger" onClick={() => onDeleteLeads(batch)}>
                 <Trash2 className="size-4" />
                 Delete its leads
               </Button>
             )}
-            {batch.hasFile && (
+            {onDownload && batch.hasFile && (
               <Button onClick={() => onDownload(batch)} loading={downloading}>
                 {!downloading && <Download className="size-4" />}
                 Download sheet

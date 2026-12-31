@@ -10,8 +10,8 @@ import { Badge } from '@/components/ui/badge'
 import { SpreadsheetTable, rowsForExport, sortRows, type SheetColumn, type SheetSort } from '@/components/ui/spreadsheet-table'
 import { useLeads } from '@/hooks/queries/use-leads'
 import { useUsers } from '@/hooks/queries/use-users'
-import { useAuthStore } from '@/store/auth-store'
 import { exportToCsv } from '@/lib/export-csv'
+import { useAccess } from '@/hooks/use-access'
 import {
   lostLeadsLast,
   matchesLeadDateRange,
@@ -52,7 +52,7 @@ import {
   toLocalDateKey,
   toLocalDateTimeKey,
 } from '@/lib/utils'
-import { BookingStatus, LeadSource, LeadTemperature, UserRole, type Lead } from '@/types'
+import { BookingStatus, LeadSource, LeadTemperature, type Lead } from '@/types'
 
 function leadIdLabel(lead: Lead): string {
   return formatLeadNumber(lead.leadNumber)
@@ -71,7 +71,8 @@ function projectsLabel(lead: Lead): string {
 
 export function LeadSheetPage() {
   const navigate = useNavigate()
-  const isManager = useAuthStore((s) => s.user?.role === UserRole.MANAGER)
+  const { can, orgWide } = useAccess()
+  const canExport = can('leads.export')
   // 'shared' adds, view-only, leads interested in a project the user is on the team of.
   const { data: leads = [], isLoading } = useLeads({ include: 'shared' })
   const { data: users = [] } = useUsers()
@@ -123,7 +124,8 @@ export function LeadSheetPage() {
   }, [beforeProjectFilters, project, location, status])
 
   const executiveOptions = useMemo(
-    () => users.filter((u) => u.role === 'PRESALES' || u.role === 'POSTSALES' || u.role === 'AGENT'),
+    // Anyone in the organization can hold leads now, from the MD down.
+    () => users.filter((u) => u.role !== 'SUPER_ADMIN'),
     [users],
   )
 
@@ -223,13 +225,15 @@ export function LeadSheetPage() {
       <PageHeader
         title="Lead Sheet"
         description={`${
-          isManager ? 'Every lead held by you and your team' : 'Every lead across the organization'
-        }, spreadsheet-style — sort any column, filter, and export.`}
+          orgWide ? 'Every lead across the organization' : 'Every lead held by you and your team'
+        }, spreadsheet-style — sort any column and filter${canExport ? ', and export' : ''}.`}
         actions={
-          <Button variant="secondary" onClick={handleExport} disabled={filtered.length === 0}>
-            <Download className="size-4" />
-            Export CSV
-          </Button>
+          canExport ? (
+            <Button variant="secondary" onClick={handleExport} disabled={filtered.length === 0}>
+              <Download className="size-4" />
+              Export CSV
+            </Button>
+          ) : undefined
         }
       />
 

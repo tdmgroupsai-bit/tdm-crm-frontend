@@ -7,6 +7,7 @@ import { detachDevice } from '@/lib/push'
 import { queryClient } from '@/lib/query-client'
 import { useAuthStore } from '@/store/auth-store'
 import { ROLE_LABELS } from '@/lib/constants'
+import { UserRole } from '@/types'
 
 export function useLogin() {
   const setSession = useAuthStore((s) => s.setSession)
@@ -17,7 +18,8 @@ export function useLogin() {
     onSuccess: (data) => {
       setSession(data)
       toast.success(`Welcome back, ${data.user.firstName}`, {
-        description: `Signed in as ${ROLE_LABELS[data.user.role]}`,
+        // Org members: their designation shows in the sidebar once loaded; the legacy role would mislead.
+        description: data.user.role === UserRole.SUPER_ADMIN ? `Signed in as ${ROLE_LABELS[data.user.role]}` : undefined,
       })
       navigate({ to: '/dashboard' })
     },
@@ -36,7 +38,8 @@ export function useSuperAdminLogin() {
     onSuccess: (data) => {
       setSession(data)
       toast.success(`Welcome back, ${data.user.firstName}`, {
-        description: `Signed in as ${ROLE_LABELS[data.user.role]}`,
+        // Org members: their designation shows in the sidebar once loaded; the legacy role would mislead.
+        description: data.user.role === UserRole.SUPER_ADMIN ? `Signed in as ${ROLE_LABELS[data.user.role]}` : undefined,
       })
       navigate({ to: '/dashboard' })
     },

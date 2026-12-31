@@ -11,15 +11,16 @@ import { SpreadsheetTable, type SheetColumn } from '@/components/ui/spreadsheet-
 import { AssignLeadModal } from '@/components/leads/assign-lead-modal'
 import { useLeads } from '@/hooks/queries/use-leads'
 import { useLeadAllocationSettings, useShuffleLostLeads, useUpdateLostLeadReallocation } from '@/hooks/queries/use-lead-allocation'
-import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import { formatDateTime, formatEnumLabel, formatLeadPhones } from '@/lib/utils'
-import { UserRole, type Lead } from '@/types'
+import type { Lead } from '@/types'
 
 export function LostLeadsPage() {
-  const authUser = useAuthStore((s) => s.user)
-  const isAdmin = authUser?.role === UserRole.ADMIN
-  // A Manager's shuffle never leaves their own team; only an Admin's spans the org.
-  const isManager = authUser?.role === UserRole.MANAGER
+  const { can, orgWide } = useAccess()
+  // The reallocation mode is an organization setting.
+  const isAdmin = can('settings.manage')
+  // A shuffle never leaves the viewer's own team; only the MD / system admin's spans the org.
+  const isManager = !orgWide
 
   const { data: leads = [], isLoading } = useLeads({ status: 'LOST' })
   const { data: settings } = useLeadAllocationSettings()

@@ -4,8 +4,7 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { format } from 'date-fns'
 import type { AuthUser } from '@/types'
-import { navForRole } from '@/lib/nav-config'
-import { ROLE_LABELS } from '@/lib/constants'
+import { useNavItems, useRoleLabel } from '@/hooks/use-nav-items'
 
 const QUICK_LINKS = ['/leads', '/todo', '/messaging', '/organizations', '/reports', '/team']
 
@@ -23,7 +22,9 @@ export function DashboardHero({ user }: { user: AuthUser }) {
     return () => clearInterval(id)
   }, [])
 
-  const shortcuts = navForRole(user.role)
+  const { items: navItems } = useNavItems()
+  const roleLabel = useRoleLabel()
+  const shortcuts = navItems
     .filter((item) => QUICK_LINKS.includes(item.to))
     .sort((a, b) => QUICK_LINKS.indexOf(a.to) - QUICK_LINKS.indexOf(b.to))
     .slice(0, 3)
@@ -40,7 +41,7 @@ export function DashboardHero({ user }: { user: AuthUser }) {
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 font-medium text-brand-700 ring-1 ring-inset ring-brand-200">
               <span className="size-1.5 rounded-full bg-brand-500" />
-              {ROLE_LABELS[user.role]}
+              {roleLabel.label}
             </span>
             <span>{format(now, 'EEEE, d MMMM')}</span>
             <span className="text-slate-300">•</span>

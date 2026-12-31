@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
   Flame,
   FolderKanban,
+  Hand,
   Mail,
   MapPin,
   Megaphone,
@@ -39,15 +40,17 @@ import { getRemarkHistory, RemarkHistory } from '@/components/leads/remark-histo
 import { DeleteLeadDialog } from '@/components/leads/delete-lead-dialog'
 import { LeadEditModal } from '@/components/leads/lead-edit-modal'
 import { LeadChannelBadge } from '@/components/leads/lead-channel-badge'
-import { canEditLeadRecord, canManageLeadRecord, uploaderRoleLabel } from '@/lib/lead-channel'
+import { canEditLeadRecord, uploaderRoleLabel } from '@/lib/lead-channel'
+import { LeadCollaboratorsCard } from '@/components/leads/lead-collaborators-card'
+import { RequestTakeoverModal } from '@/components/leads/request-takeover-modal'
 import { TaskFormModal } from '@/components/tasks/task-form-modal'
 import { ShareToLeadModal } from '@/components/leads/share-to-lead-modal'
 import { SiteVisitsCard } from '@/components/leads/site-visits-card'
 import { WhatsAppGlyph } from '@/components/integrations/whatsapp-mark'
 import { useLead } from '@/hooks/queries/use-leads'
 import { useAuthStore } from '@/store/auth-store'
+import { useAccess } from '@/hooks/use-access'
 import {
-  ASSIGNER_ROLES,
   BOOKING_STATUS_COLORS,
   BOOKING_STATUS_LABELS,
   LEAD_PROGRESS_STAGE_LABELS,
@@ -77,7 +80,8 @@ export function LeadDetailPage() {
   const canGoBack = useCanGoBack()
   // Back to wherever the lead was opened from — the same page of the list, not its first.
   const goBack = () => (canGoBack ? router.history.back() : navigate({ to: '/leads' }))
-  const currentUser = useAuthStore((s) => s.user)
+  const isSuperAdmin = useAuthStore((s) => s.user?.role === UserRole.SUPER_ADMIN)
+  const { can } = useAccess()
   const { data: lead, isLoading } = useLead(leadId)
   const [assignOpen, setAssignOpen] = useState(false)
   const [taskOpen, setTaskOpen] = useState(false)
@@ -85,33 +89,35 @@ export function LeadDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
+  const [takeoverOpen, setTakeoverOpen] = useState(false)
 
   if (isLoading || !lead) return <PageLoader label="Loading lead…" />
 
   // Opened only to follow it — a lead the user handed to someone else, or one
-  // interested in a project they're on: nothing here can be changed.
+  // interested in a project they're on: nothing here can be changed. Anything
+  // else came back because it's held in the viewer's team (or they help on
+  // it), so they can work on it; the backend checks every change again.
   const viewOnly = !!lead.viewOnly
-  const canAssign = !viewOnly && !!currentUser && ASSIGNER_ROLES.includes(currentUser.role)
-
-  // Delete — Admins: any lead. Managers: manually added / Excel-uploaded leads in their team.
-  const canManage = !viewOnly && canManageLeadRecord(currentUser, lead)
-  // Edit — the same people, plus whoever the lead is assigned to.
-  const canEdit = !viewOnly && canEditLeadRecord(currentUser, lead)
-
-  const canChangeStatus =
-    !viewOnly &&
-    !!currentUser &&
-    (currentUser.id === lead.assignedToId ||
-      (currentUser.role === UserRole.MANAGER && lead.assignedTo?.managerId === currentUser.id) ||
-      currentUser.role === UserRole.ADMIN ||
-      currentUser.role === UserRole.SUPER_ADMIN)
+  const canAssign = !viewOnly && can('leads.reassign')
+  // Delete — the MD / system admin.
+  const canManage = !viewOnly && can('leads.delete')
+  const canEdit = canEditLeadRecord(lead)
+  const canChangeStatus = !viewOnly
   const ownerName = lead.assignedTo ? `${lead.assignedTo.firstName} ${lead.assignedTo.lastName}` : null
+  const ownerDesignation = lead.assignedTo?.designation?.name
 
   const infoRows = [
     {
       icon: User,
       label: 'Assigned to',
-      value: lead.assignedTo ? `${lead.assignedTo.firstName} ${lead.assignedTo.lastName}` : 'Unassigned',
+      value: ownerName ? (
+        <>
+          {ownerName}
+          {ownerDesignation && <span className="font-normal text-slate-400"> · {ownerDesignation}</span>}
+        </>
+      ) : (
+        'Unassigned'
+      ),
     },
     { icon: Phone, label: 'Phone', value: lead.phone },
     ...((lead.alternatePhones ?? []).length
@@ -150,6 +156,12 @@ export function LeadDetailPage() {
           </div>
         </div>
         {canChangeStatus ? <LeadStatusControl lead={lead} /> : <LeadStatusBadge status={lead.status} />}
+        {lead.canRequestTakeover && (
+          <Button size="sm" variant="secondary" onClick={() => setTakeoverOpen(true)} title="Ask your RSH to move this lead to you">
+            <Hand className="size-4" />
+            Request takeover
+          </Button>
+        )}
         {canAssign && (
           <Button size="sm" variant="secondary" onClick={() => setAssignOpen(true)}>
             <UserPlus className="size-4" />
@@ -193,7 +205,7 @@ export function LeadDetailPage() {
           <Eye className="mt-0.5 size-4 shrink-0 text-slate-500" />
           <p className="text-sm text-slate-600">
             <span className="font-medium text-slate-800">View only.</span> You can follow this lead’s progress here
-            {ownerName ? `, but only ${ownerName} and their manager can change it.` : ', but you can’t change it.'}
+            {ownerName ? `, but only ${ownerName} and their seniors can change it.` : ', but you can’t change it.'}
           </p>
         </div>
       )}
@@ -228,7 +240,7 @@ export function LeadDetailPage() {
                   {!lead.adSource.projectId && (
                     <p className="mt-1 text-xs text-amber-700">
                       This ad isn’t linked to a project yet.
-                      {currentUser?.role === UserRole.ADMIN && (
+                      {!isSuperAdmin && can('settings.manage') && (
                         <>
                           {' '}
                           <Link to="/whatsapp-ads" className="font-semibold underline">
@@ -395,6 +407,8 @@ export function LeadDetailPage() {
         </CardBody>
       </Card>
 
+      {lead.collaborators && <LeadCollaboratorsCard lead={lead} canChange={!viewOnly} />}
+
       <SiteVisitsCard leadId={lead.id} />
 
       {!viewOnly && (lead.source === 'WHATSAPP' || lead._count.whatsappMessages > 0) && (
@@ -415,6 +429,9 @@ export function LeadDetailPage() {
       <TaskFormModal open={taskOpen} onClose={() => setTaskOpen(false)} lead={{ id: lead.id, fullName: lead.fullName }} />
       <ShareToLeadModal open={shareOpen} onClose={() => setShareOpen(false)} lead={lead} />
       {canChangeStatus && <FollowUpModal open={followUpOpen} onClose={() => setFollowUpOpen(false)} lead={lead} />}
+      {takeoverOpen && (
+        <RequestTakeoverModal leadId={lead.id} ownerName={ownerName} onClose={() => setTakeoverOpen(false)} />
+      )}
       {editOpen && <LeadEditModal lead={lead} onClose={() => setEditOpen(false)} />}
       {deleteOpen && (
         <DeleteLeadDialog lead={lead} onClose={() => setDeleteOpen(false)} onDeleted={goBack} />
